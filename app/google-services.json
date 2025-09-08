@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "813796042979",
+    "project_id": "base-academy-000",
+    "storage_bucket": "base-academy-000.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:813796042979:android:94f8e944de8f091c89bdd6",
+        "android_client_info": {
+          "package_name": "com.example.baseacademy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVZxMWHKrqDavgyS3Sm2wIOrPzh_sKDj4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,538 @@
+{
+  "courses": [
+    {
+      "name": "Introduction to Programming",
+      "title": "Introduction to Programming",
+      "description": "Learn the fundamentals of programming with Python",
+      "modules": [
+        {
+          "id": "intro_1",
+          "title": "Module 1: Programming Fundamentals",
+          "duration": "20 minutes",
+          "completed": true,
+          "mainTitle": "What is Programming?",
+          "description": "This module provides a foundational understanding of programming concepts. We will cover basic syntax, data types, and control structures. By the end of this module, you will be able to write simple Python scripts.",
+          "paragraphs": [
+            "Programming is the process of creating a set of instructions that tell a computer how to perform a task. Programming can be done using a variety of computer programming languages, such as Python, JavaScript, and C++.",
+            "In this lesson, we will explore the fundamental concepts of programming and get a hands-on introduction to writing our first lines of code."
+          ],
+          "keyTakeaways": [
+            "Definition of programming",
+            "Programming languages overview",
+            "Basic syntax and structure",
+            "Writing your first program"
+          ],
+          "furtherReading": "Programming Concepts.pdf",
+          "usefulLinks": "Python.org Documentation",
+          "materials": [
+            {
+              "name": "Lecture 1 - Programming Basics.pdf",
+              "type": "PDF Document",
+              "size": "2.3 MB"
+            },
+            {
+              "name": "Python Setup Guide.docx",
+              "type": "Word Document",
+              "size": "1.1 MB"
+            },
+            {
+              "name": "Code Examples.zip",
+              "type": "Archive File",
+              "size": "5.2 MB"
+            },
+            {
+              "name": "Programming Concepts Video.mp4",
+              "type": "Video File",
+              "size": "45.6 MB"
+            }
+          ]
+        },
+        {
+          "id": "intro_2",
+          "title": "Module 2: Variables and Data Types",
+          "duration": "25 minutes",
+          "completed": false,
+          "mainTitle": "Storing and Manipulating Data",
+          "description": "Learn how to work with variables and different data types in Python. This module covers variable declaration, data type conversion, and best practices for naming variables.",
+          "paragraphs": [
+            "Variables are containers for storing data values. In Python, variables are created when you assign a value to them.",
+            "Python has various data types including integers, floats, strings, booleans, and more complex types like lists and dictionaries."
+          ],
+          "keyTakeaways": [
+            "Variable declaration and assignment",
+            "Python data types",
+            "Type conversion",
+            "Variable naming conventions"
+          ],
+          "furtherReading": "Python Data Types Guide.pdf",
+          "usefulLinks": "Interactive Python Tutorial",
+          "materials": [
+            {
+              "name": "Variables and Data Types.pdf",
+              "type": "PDF Document",
+              "size": "1.8 MB"
+            },
+            {
+              "name": "Python Data Types Cheat Sheet.png",
+              "type": "Image File",
+              "size": "850 KB"
+            },
+            {
+              "name": "Practice Exercises.txt",
+              "type": "Text File",
+              "size": "245 KB"
+            }
+          ]
+        },
+        {
+          "id": "intro_3",
+          "title": "Module 3: Control Structures",
+          "duration": "30 minutes",
+          "completed": false,
+          "mainTitle": "Making Decisions in Code",
+          "paragraphs": [
+            "Control structures allow programs to make decisions and repeat actions based on conditions. They include if-else statements, loops, and more.",
+            "These structures are fundamental to creating dynamic and interactive programs that can respond to different inputs and situations."
+          ],
+          "keyTakeaways": [
+            "Conditional statements",
+            "Loop structures",
+            "Boolean logic",
+            "Nested control structures"
+          ]
+        },
+        {
+          "id": "intro_4",
+          "title": "Module 4: Functions and Modules",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Organizing Your Code",
+          "paragraphs": [
+            "Functions are reusable blocks of code that perform specific tasks. They help organize code and make it more maintainable.",
+            "Modules allow you to organize related functions and variables into separate files for better code organization."
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "title": "Assignment 1: Basic Syntax",
+          "description": "This assignment is designed to test your understanding of the basic Python syntax covered in Module 1. You will be required to write a simple script that demonstrates variable assignment, basic data types, and control flow structures.",
+          "dueDate": "October 15, 2023",
+          "dueTime": "11:59 PM",
+          "isOpen": true,
+          "attachments": [
+            {
+              "name": "assignment_brief.pdf",
+              "type": "PDF Document"
+            }
+          ]
+        },
+        {
+          "title": "Assignment 2: Data Types",
+          "description": "Create a comprehensive program that demonstrates all the basic data types in Python including strings, integers, floats, booleans, lists, and dictionaries.",
+          "dueDate": "October 22, 2023",
+          "dueTime": "11:59 PM",
+          "isOpen": true,
+          "attachments": [
+            {
+              "name": "data_types_guide.pdf",
+              "type": "PDF Document"
+            },
+            {
+              "name": "example_code.py",
+              "type": "Python File"
+            }
+          ]
+        },
+        {
+          "title": "Assignment 3: Control Flow",
+          "description": "Implement a program that uses if-else statements, loops, and functions to solve a real-world problem. Focus on clean, readable code.",
+          "dueDate": "October 29, 2023",
+          "dueTime": "11:59 PM",
+          "isOpen": false,
+          "attachments": [
+            {
+              "name": "control_flow_examples.py",
+              "type": "Python File"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Data Structures & Algorithms",
+      "title": "Data Structures & Algorithms",
+      "description": "Master essential data structures and algorithms",
+      "modules": [
+        {
+          "id": "dsa_1",
+          "title": "Module 1: Introduction to Data Structures",
+          "duration": "25 minutes",
+          "completed": true,
+          "mainTitle": "Understanding Data Structures",
+          "paragraphs": [
+            "Data structures are ways of organizing and storing data so that they can be accessed and worked with efficiently.",
+            "Common data structures include arrays, linked lists, stacks, queues, trees, and graphs."
+          ],
+          "keyTakeaways": [
+            "Data structure fundamentals",
+            "Time and space complexity",
+            "Choosing appropriate structures",
+            "Performance analysis"
+          ]
+        },
+        {
+          "id": "dsa_2",
+          "title": "Module 2: Arrays and Linked Lists",
+          "duration": "30 minutes",
+          "completed": false,
+          "mainTitle": "Linear Data Structures",
+          "paragraphs": [
+            "Arrays provide constant-time access to elements by index, while linked lists offer dynamic memory allocation.",
+            "Understanding when to use each structure is crucial for efficient algorithm design."
+          ]
+        },
+        {
+          "id": "dsa_3",
+          "title": "Module 3: Stacks and Queues",
+          "duration": "25 minutes",
+          "completed": false,
+          "mainTitle": "LIFO and FIFO Structures",
+          "paragraphs": [
+            "Stacks follow Last-In-First-Out principle, while queues follow First-In-First-Out.",
+            "These structures are essential for many algorithms and real-world applications."
+          ]
+        },
+        {
+          "id": "dsa_4",
+          "title": "Module 4: Trees and Binary Search Trees",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Hierarchical Data Structures",
+          "paragraphs": [
+            "Trees are hierarchical structures with nodes connected by edges.",
+            "Binary search trees maintain sorted data for efficient operations."
+          ]
+        },
+        {
+          "id": "dsa_5",
+          "title": "Module 5: Sorting and Searching Algorithms",
+          "duration": "40 minutes",
+          "completed": false,
+          "mainTitle": "Essential Algorithms",
+          "paragraphs": [
+            "Learn fundamental sorting algorithms like bubble sort, merge sort, and quick sort.",
+            "Master searching techniques including linear and binary search."
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "title": "Array Operations Implementation",
+          "dueDate": "November 18, 2024",
+          "status": "Completed"
+        },
+        {
+          "title": "Linked List Implementation",
+          "dueDate": "November 25, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Stack and Queue Operations",
+          "dueDate": "December 2, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Binary Search Tree Project",
+          "dueDate": "December 9, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Sorting Algorithm Analysis",
+          "dueDate": "December 16, 2024",
+          "status": "Pending"
+        }
+      ]
+    },
+    {
+      "name": "Web Development",
+      "title": "Web Development",
+      "description": "Build modern web applications with HTML, CSS, and JavaScript",
+      "modules": [
+        {
+          "id": "web_1",
+          "title": "Module 1: HTML Fundamentals",
+          "duration": "30 minutes",
+          "completed": true,
+          "mainTitle": "Structure of Web Pages",
+          "paragraphs": [
+            "HTML (HyperText Markup Language) is the standard markup language for creating web pages.",
+            "Learn about elements, tags, attributes, and semantic HTML structure."
+          ],
+          "keyTakeaways": [
+            "HTML syntax and structure",
+            "Common HTML elements",
+            "Semantic HTML",
+            "Forms and input elements"
+          ]
+        },
+        {
+          "id": "web_2",
+          "title": "Module 2: CSS Styling and Layout",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Styling Web Pages",
+          "paragraphs": [
+            "CSS (Cascading Style Sheets) controls the presentation and layout of web pages.",
+            "Master selectors, properties, flexbox, grid, and responsive design principles."
+          ]
+        },
+        {
+          "id": "web_3",
+          "title": "Module 3: JavaScript Fundamentals",
+          "duration": "40 minutes",
+          "completed": false,
+          "mainTitle": "Adding Interactivity",
+          "paragraphs": [
+            "JavaScript brings web pages to life with dynamic behavior and interactivity.",
+            "Learn variables, functions, events, and DOM manipulation."
+          ]
+        },
+        {
+          "id": "web_4",
+          "title": "Module 4: Responsive Web Design",
+          "duration": "30 minutes",
+          "completed": false,
+          "mainTitle": "Mobile-First Design",
+          "paragraphs": [
+            "Create websites that work seamlessly across all device sizes.",
+            "Learn media queries, flexible layouts, and mobile optimization techniques."
+          ]
+        },
+        {
+          "id": "web_5",
+          "title": "Module 5: Modern JavaScript and APIs",
+          "duration": "45 minutes",
+          "completed": false,
+          "mainTitle": "Advanced Web Development",
+          "paragraphs": [
+            "Explore ES6+ features, async programming, and working with external APIs.",
+            "Build dynamic applications that fetch and display data from web services."
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "title": "Personal Portfolio Website",
+          "dueDate": "November 22, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "CSS Layout Challenge",
+          "dueDate": "November 29, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Interactive JavaScript Game",
+          "dueDate": "December 6, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Responsive Design Project",
+          "dueDate": "December 13, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "API Integration Project",
+          "dueDate": "December 20, 2024",
+          "status": "Pending"
+        }
+      ]
+    },
+    {
+      "name": "Database Management",
+      "title": "Database Management",
+      "description": "Learn database design, SQL, and data management principles",
+      "modules": [
+        {
+          "id": "db_1",
+          "title": "Module 1: Database Fundamentals",
+          "duration": "25 minutes",
+          "completed": true,
+          "mainTitle": "Introduction to Databases",
+          "paragraphs": [
+            "Databases are organized collections of structured information stored electronically in computer systems.",
+            "Learn about different database types, DBMS concepts, and data modeling principles."
+          ],
+          "keyTakeaways": [
+            "Database concepts",
+            "Relational vs NoSQL",
+            "DBMS functionality",
+            "Data modeling basics"
+          ]
+        },
+        {
+          "id": "db_2",
+          "title": "Module 2: SQL Basics and Queries",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Structured Query Language",
+          "paragraphs": [
+            "SQL is the standard language for managing and manipulating relational databases.",
+            "Master SELECT, INSERT, UPDATE, DELETE operations and basic query optimization."
+          ]
+        },
+        {
+          "id": "db_3",
+          "title": "Module 3: Database Design and Normalization",
+          "duration": "40 minutes",
+          "completed": false,
+          "mainTitle": "Efficient Database Structure",
+          "paragraphs": [
+            "Learn how to design efficient database schemas and normalize data structures.",
+            "Understand relationships, primary keys, foreign keys, and integrity constraints."
+          ]
+        },
+        {
+          "id": "db_4",
+          "title": "Module 4: Advanced SQL and Joins",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Complex Queries and Relationships",
+          "paragraphs": [
+            "Master complex SQL queries including JOINs, subqueries, and aggregate functions.",
+            "Learn about indexes, views, and stored procedures for better performance."
+          ]
+        },
+        {
+          "id": "db_5",
+          "title": "Module 5: Database Administration",
+          "duration": "30 minutes",
+          "completed": false,
+          "mainTitle": "Managing Database Systems",
+          "paragraphs": [
+            "Explore database administration tasks including backup, recovery, and security.",
+            "Learn about performance tuning, monitoring, and maintenance best practices."
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "title": "Database Design Project",
+          "dueDate": "November 24, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "SQL Query Exercises",
+          "dueDate": "December 1, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Normalization Assignment",
+          "dueDate": "December 8, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Advanced SQL Project",
+          "dueDate": "December 15, 2024",
+          "status": "Pending"
+        }
+      ]
+    },
+    {
+      "name": "Mobile App Development",
+      "title": "Mobile App Development",
+      "description": "Create mobile applications for iOS and Android platforms",
+      "modules": [
+        {
+          "id": "mobile_1",
+          "title": "Module 1: Mobile Development Overview",
+          "duration": "20 minutes",
+          "completed": true,
+          "mainTitle": "Introduction to Mobile Development",
+          "paragraphs": [
+            "Mobile app development involves creating software applications for mobile devices like smartphones and tablets.",
+            "Explore native vs cross-platform development and choose the right approach for your project."
+          ],
+          "keyTakeaways": [
+            "Mobile development landscape",
+            "Native vs cross-platform",
+            "Development tools and SDKs",
+            "App store guidelines"
+          ]
+        },
+        {
+          "id": "mobile_2",
+          "title": "Module 2: User Interface Design",
+          "duration": "30 minutes",
+          "completed": false,
+          "mainTitle": "Creating Mobile User Interfaces",
+          "paragraphs": [
+            "Learn mobile UI/UX design principles and create intuitive user interfaces.",
+            "Understand platform-specific design guidelines and responsive layouts for different screen sizes."
+          ]
+        },
+        {
+          "id": "mobile_3",
+          "title": "Module 3: App Navigation and State Management",
+          "duration": "35 minutes",
+          "completed": false,
+          "mainTitle": "Managing App Flow and Data",
+          "paragraphs": [
+            "Implement navigation patterns and manage application state effectively.",
+            "Learn about navigation stacks, tabs, drawers, and state management solutions."
+          ]
+        },
+        {
+          "id": "mobile_4",
+          "title": "Module 4: Device Features and APIs",
+          "duration": "40 minutes",
+          "completed": false,
+          "mainTitle": "Accessing Device Capabilities",
+          "paragraphs": [
+            "Integrate device features like camera, GPS, sensors, and push notifications.",
+            "Learn about platform APIs and third-party integrations."
+          ]
+        },
+        {
+          "id": "mobile_5",
+          "title": "Module 5: Testing and Deployment",
+          "duration": "25 minutes",
+          "completed": false,
+          "mainTitle": "Publishing Your App",
+          "paragraphs": [
+            "Test your application thoroughly and prepare for app store deployment.",
+            "Understand the app store review process and post-launch maintenance."
+          ]
+        }
+      ],
+      "assignments": [
+        {
+          "title": "Mobile UI Mockup Design",
+          "dueDate": "November 26, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Basic Mobile App Prototype",
+          "dueDate": "December 3, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Navigation Implementation",
+          "dueDate": "December 10, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Device Feature Integration",
+          "dueDate": "December 17, 2024",
+          "status": "Pending"
+        },
+        {
+          "title": "Complete Mobile App Project",
+          "dueDate": "December 24, 2024",
+          "status": "Pending"
+        }
+      ]
+    }
+  ]
+}

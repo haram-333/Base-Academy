@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@android:color/white"
+    android:padding="12dp"
+    android:layout_marginTop="8dp"
+    android:backgroundTintMode="src_over"
+    android:foregroundGravity="center_vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Course Code"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray" />
+            <EditText
+                android:id="@+id/input_course_code"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/search_background"
+                android:hint="CS101"
+                android:padding="10dp"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Course Title"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray" />
+            <EditText
+                android:id="@+id/input_course_title"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/search_background"
+                android:hint="Programming Fundamentals"
+                android:padding="10dp"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Semester"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray" />
+            <Spinner
+                android:id="@+id/input_term_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/search_background"
+                android:entries="@array/semesters"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Year"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray" />
+            <Spinner
+                android:id="@+id/input_year_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/search_background"
+                android:entries="@array/years"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btn_remove_course"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="12dp"
+            android:src="@drawable/ic_delete"
+            android:tint="#EF4444"
+            android:contentDescription="Remove course" />
+    </LinearLayout>
+
+</LinearLayout>
+
+
