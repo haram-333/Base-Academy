@@ -84,19 +84,38 @@
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
-        <EditText
-            android:id="@+id/adminPassword"
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:hint="Enter your password"
-            android:inputType="textPassword"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:background="@drawable/admin_input_bg"
-            android:textColor="#1f2937"
-            android:textColorHint="#9ca3af"
-            android:textSize="16sp"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/adminPassword"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="Enter your password"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="56dp"
+                android:background="@drawable/admin_input_bg"
+                android:textColor="#1f2937"
+                android:textColorHint="#9ca3af"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/btnTogglePassword"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="16dp"
+                android:src="@drawable/ic_eye_off"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Show password" />
+
+        </RelativeLayout>
 
         <!-- Forgot Password -->
         <TextView

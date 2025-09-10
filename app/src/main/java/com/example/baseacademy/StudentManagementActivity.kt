@@ -2,49 +2,96 @@ package com.example.baseacademy
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class StudentManagementActivity : AppCompatActivity() {
+    
+    private val db = FirebaseFirestore.getInstance()
+    private var studentsListener: ListenerRegistration? = null
+    private lateinit var studentsContainer: LinearLayout
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_student_management)
         
-        // Set up click listeners for student items
-        setupStudentClickListeners()
+        studentsContainer = findViewById(R.id.students_container)
         
         // Set up add student button
         setupAddStudentButton()
+        
+        // Load students from Firebase
+        loadStudents()
         
         // Set up bottom navigation click listeners
         setupBottomNavigation()
     }
     
-    private fun setupStudentClickListeners() {
-        // Sample student data - in real app, this would come from a database
-        val students = listOf(
-            Triple("Ethan Harper", "ethan.harper@example.com", "male"),
-            Triple("Olivia Davis", "olivia.davis@example.com", "female"),
-            Triple("Ava Foster", "ava.foster@example.com", "male"),
-            Triple("James Miller", "james.miller@example.com", "female"),
-            Triple("Isabella Wilson", "isabella.wilson@example.com", "male"),
-            Triple("Lucas Moore", "lucas.moore@example.com", "female")
-        )
-        
-        // Find student items and set click listeners
-        for (i in 1..6) {
-            val studentItemId = resources.getIdentifier("student_item_$i", "id", packageName)
-            if (studentItemId != 0) {
-                val studentItem = findViewById<LinearLayout>(studentItemId)
-                if (studentItem != null) {
-                    val student = students[i - 1]
-                    studentItem.setOnClickListener {
-                        openProfile(student.first, student.second, "student", "STU-${10000 + i}")
+    private fun loadStudents() {
+        studentsListener = db.collection("students")
+            .orderBy("studentId", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, e ->
+                if (e != null) {
+                    showMessage("Error loading students: ${e.message}")
+                    return@addSnapshotListener
+                }
+                
+                studentsContainer.removeAllViews()
+                
+                if (snapshot != null && !snapshot.isEmpty) {
+                    for (doc in snapshot.documents) {
+                        val data = doc.data ?: continue
+                        createStudentItem(
+                            studentId = data["studentId"] as? String ?: "",
+                            name = data["name"] as? String ?: "",
+                            email = data["personalEmail"] as? String ?: "",
+                            systemEmail = data["systemEmail"] as? String ?: "",
+                            gender = data["gender"] as? String ?: "Male",
+                            status = data["status"] as? String ?: "active"
+                        )
                     }
+                } else {
+                    showNoStudentsMessage()
                 }
             }
+    }
+    
+    private fun createStudentItem(studentId: String, name: String, email: String, systemEmail: String, gender: String, status: String) {
+        val inflater = LayoutInflater.from(this)
+        val studentItem = inflater.inflate(R.layout.item_student, studentsContainer, false)
+        
+        // Set student data
+        studentItem.findViewById<TextView>(R.id.student_name).text = name
+        studentItem.findViewById<TextView>(R.id.student_email).text = email
+        studentItem.findViewById<TextView>(R.id.student_id).text = studentId
+        
+        // Set avatar color based on gender
+        val avatar = studentItem.findViewById<View>(R.id.student_avatar)
+        avatar.setBackgroundResource(
+            if (gender.equals("Female", true)) R.drawable.avatar_pink else R.drawable.avatar_blue
+        )
+        
+        // Set click listener to open edit activity
+        studentItem.setOnClickListener {
+            val intent = Intent(this, EditStudentActivity::class.java)
+            intent.putExtra("STUDENT_ID", studentId)
+            startActivity(intent)
         }
+        
+        studentsContainer.addView(studentItem)
+    }
+    
+    private fun showNoStudentsMessage() {
+        val textView = TextView(this)
+        textView.text = "No students found. Add your first student!"
+        textView.textSize = 16f
+        textView.setTextColor(resources.getColor(android.R.color.darker_gray))
+        textView.setPadding(32, 64, 32, 64)
+        studentsContainer.addView(textView)
     }
     
     private fun setupAddStudentButton() {
@@ -56,13 +103,13 @@ class StudentManagementActivity : AppCompatActivity() {
         }
     }
     
-    private fun openProfile(name: String, email: String, type: String, id: String) {
-        val intent = Intent(this, ProfileActivity::class.java)
-        intent.putExtra("user_name", name)
-        intent.putExtra("user_email", email)
-        intent.putExtra("user_type", type)
-        intent.putExtra("user_id", id)
-        startActivity(intent)
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        studentsListener?.remove()
     }
     
     private fun setupBottomNavigation() {

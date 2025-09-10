@@ -105,7 +105,7 @@
                     android:layout_marginStart="24dp" />
             </RadioGroup>
 
-            <!-- Generated Credentials Card -->
+            <!-- Login Credentials Preview -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -118,7 +118,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Generated Credentials"
+                    android:text="Login Credentials"
                     android:textStyle="bold"
                     android:textSize="16sp"
                     android:textColor="@android:color/black" />
@@ -135,14 +135,14 @@
                     android:id="@+id/text_system_email"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="BATxxx@ba.edu.pk"
+                    android:text=""
                     android:textSize="14sp"
                     android:textColor="@android:color/black" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Password"
+                    android:text="Password (max 8 characters)"
                     android:textSize="12sp"
                     android:textColor="@android:color/darker_gray"
                     android:layout_marginTop="12dp" />
@@ -151,10 +151,11 @@
                     android:id="@+id/text_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="********"
+                    android:text="--------"
                     android:textSize="14sp"
                     android:textColor="@android:color/black" />
             </LinearLayout>
+
 
             <!-- Courses Section -->
             <TextView

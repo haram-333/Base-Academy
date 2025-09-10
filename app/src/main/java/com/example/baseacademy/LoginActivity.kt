@@ -15,7 +15,7 @@ class LoginActivity : AppCompatActivity() {
         // Make sure the button ID matches your XML!
         val btnStudentTeacher = findViewById<Button>(R.id.btnLogin)
         btnStudentTeacher.setOnClickListener {
-            val intent = Intent(this, StudentTeacherLoginActivity::class.java)
+            val intent = Intent(this, RoleSelectionActivity::class.java)
             startActivity(intent)
         }
         val adminLogin = findViewById<TextView>(R.id.adminLogin)

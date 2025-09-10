@@ -72,7 +72,7 @@
                         android:id="@+id/systemEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="BATxxx@ba.edu.pk"
+                        android:text="batxxx@ba.edu.pk"
                         android:textSize="14sp"
                         android:textColor="@android:color/darker_gray" />
 

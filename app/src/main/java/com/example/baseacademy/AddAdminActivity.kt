@@ -67,31 +67,19 @@ class AddAdminActivity : AppCompatActivity() {
             password = password
         )
         
-        val success = adminRepository.addAdmin(newAdmin)
-        
-        if (success) {
-            Toast.makeText(this, "Admin added successfully!", Toast.LENGTH_SHORT).show()
-            
-            // If this is the first admin ever, set session and go to dashboard
-            val allAdmins = adminRepository.getAllAdmins()
-            if (allAdmins.size == 1) {
-                getSharedPreferences("auth_prefs", MODE_PRIVATE)
-                    .edit()
-                    .putString("current_admin_email", newAdmin.email)
-                    .apply()
-                val intent = Intent(this, AdminDashboardActivity::class.java)
-                startActivity(intent)
-                finish()
-            } else {
-                // Go back to admin management for subsequent admins
+        adminRepository.addAdmin(newAdmin) { success ->
+            if (success) {
+                Toast.makeText(this, "Admin added successfully!", Toast.LENGTH_SHORT).show()
+                
+                // Go back to admin management
                 val intent = Intent(this, AdminManagementActivity::class.java)
                 startActivity(intent)
                 finish()
+            } else {
+                Toast.makeText(this, "Error: Admin with this email already exists", Toast.LENGTH_LONG).show()
+                btnAddAdmin.isEnabled = true
+                btnAddAdmin.text = "Add Admin"
             }
-        } else {
-            Toast.makeText(this, "Error: Admin with this email already exists", Toast.LENGTH_LONG).show()
-            btnAddAdmin.isEnabled = true
-            btnAddAdmin.text = "Add Admin"
         }
     }
 }

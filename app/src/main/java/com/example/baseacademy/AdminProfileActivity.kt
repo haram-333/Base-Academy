@@ -40,9 +40,13 @@ class AdminProfileActivity : AppCompatActivity() {
     
     private fun setupClickListeners() {
         logoutButton.setOnClickListener {
-            // Navigate back to role selection
+            // Clear session data
+            val sessionManager = SessionManager(this)
+            sessionManager.clearSession()
+            
+            // Navigate back to role selection and clear entire back stack
             val intent = Intent(this, RoleSelectionActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
         }
@@ -54,19 +58,20 @@ class AdminProfileActivity : AppCompatActivity() {
         val currentAdminEmail = prefs.getString("current_admin_email", null)
         
         if (currentAdminEmail != null) {
-            val admin = adminRepository.getAdminByEmail(currentAdminEmail)
-            if (admin != null) {
-                // Set dynamic data
-                profileName.text = admin.name
-                profileRole.text = "Administrator"
-                profileEmail.text = admin.email
-                
-                // Format join date
-                val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-                profileJoinDate.text = "Joined: ${dateFormat.format(Date(admin.createdAt))}"
-            } else {
-                // Fallback if admin not found
-                showFallbackData()
+            adminRepository.getAdminByEmail(currentAdminEmail) { admin ->
+                if (admin != null) {
+                    // Set dynamic data
+                    profileName.text = admin.name
+                    profileRole.text = "Administrator"
+                    profileEmail.text = admin.email
+                    
+                    // Format join date
+                    val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                    profileJoinDate.text = "Joined: ${dateFormat.format(Date(admin.createdAt))}"
+                } else {
+                    // Fallback if admin not found
+                    showFallbackData()
+                }
             }
         } else {
             // Fallback if no current admin email

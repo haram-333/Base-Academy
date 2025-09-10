@@ -1,12 +1,14 @@
 package com.example.baseacademy
 
 import android.content.Intent
+import com.google.firebase.firestore.FirebaseFirestore
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 
 class StudentProfileActivity : AppCompatActivity() {
+    private val db = FirebaseFirestore.getInstance()
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,13 +24,19 @@ class StudentProfileActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         val logoutButton = findViewById<Button>(R.id.btn_logout)
         logoutButton.setOnClickListener {
-            // Navigate back to login page
-            val intent = Intent(this, StudentTeacherLoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            // Clear session data
+            val sessionManager = SessionManager(this)
+            sessionManager.clearSession()
+            
+            // Navigate back to role selection page and clear entire back stack
+            val intent = Intent(this, RoleSelectionActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
         }
+
     }
+
     
     private fun setupBottomNavigation() {
         val bottomNav = findViewById<LinearLayout>(R.id.footerNav)

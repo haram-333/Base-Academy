@@ -1,0 +1,38 @@
+BaseAcademy – Admin Management System
+
+Overview:
+BaseAcademy is an Android-based Learning Management System (LMS) designed for educational institutions. The current implementation focuses exclusively on admin-side functionality for managing teachers and students within the academy.
+
+Admin Features Implemented:
+
+Teacher Management:
+- Create Teachers: Generate new teacher accounts with unique BAT### IDs and system emails (BAT###@ba.edu.pk)
+- Course Assignment: Assign up to 5 courses per teacher during creation
+- Password Management: Auto-generate 8-character strong passwords, store in Firestore, display in UI
+- Email Onboarding: Send welcome emails via EmailJS with login credentials and assigned courses
+- Edit Teacher Details: Modify teacher information and course assignments
+- Delete Teachers: Remove teacher accounts and associated data
+- Teacher Directory: View all teachers sorted by ID (newest first)
+
+Student Management:
+- Create Students: Generate new student accounts with unique BAS### IDs and system emails (BAS###@ba.edu.pk)
+- Password Management: Auto-generate 8-character strong passwords, store in Firestore, display in UI
+- Email Onboarding: Send welcome emails via EmailJS with login credentials (no course assignments)
+- Edit Student Details: Modify student information
+- Delete Students: Remove student accounts from admin edit page
+- Student Directory: View all students sorted by ID (newest first)
+
+System Features:
+- Firebase Integration: Real-time data synchronization with Firestore
+- Email Automation: EmailJS integration for automated welcome emails
+- Data Validation: Input validation and error handling
+- UI/UX: Clean, intuitive interface with gender-based avatar colors
+- Navigation: Seamless flow between management screens
+
+Current Status:
+✅ Admin features are fully implemented and functional
+❌ Student/Teacher login features are not yet implemented
+❌ Course enrollment features are not yet implemented
+
+
+The app currently serves as a comprehensive admin panel for user management, with the foundation laid for future student and teacher-facing features.

@@ -63,25 +63,25 @@ class SetupActivity : AppCompatActivity() {
             password = password
         )
         
-        val success = adminRepository.addAdmin(newAdmin)
-        
-        if (success) {
-            Toast.makeText(this, "Admin created successfully!", Toast.LENGTH_SHORT).show()
-            
-            // Persist current admin session so profile shows real data immediately
-            getSharedPreferences("auth_prefs", MODE_PRIVATE)
-                .edit()
-                .putString("current_admin_email", newAdmin.email)
-                .apply()
+        adminRepository.addAdmin(newAdmin) { success ->
+            if (success) {
+                Toast.makeText(this, "Admin created successfully!", Toast.LENGTH_SHORT).show()
+                
+                // Persist current admin session so profile shows real data immediately
+                getSharedPreferences("auth_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putString("current_admin_email", newAdmin.email)
+                    .apply()
 
-            // Navigate to admin dashboard
-            val intent = Intent(this, AdminDashboardActivity::class.java)
-            startActivity(intent)
-            finish()
-        } else {
-            Toast.makeText(this, "Error creating admin account", Toast.LENGTH_LONG).show()
-            btnCreateAdmin.isEnabled = true
-            btnCreateAdmin.text = "Create Admin"
+                // Navigate to admin dashboard
+                val intent = Intent(this, AdminDashboardActivity::class.java)
+                startActivity(intent)
+                finish()
+            } else {
+                Toast.makeText(this, "Error creating admin account", Toast.LENGTH_LONG).show()
+                btnCreateAdmin.isEnabled = true
+                btnCreateAdmin.text = "Create Admin"
+            }
         }
     }
 }

@@ -22,9 +22,13 @@ class TeacherProfileActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         val logoutButton = findViewById<Button>(R.id.btn_logout)
         logoutButton.setOnClickListener {
-            // Navigate back to login page
-            val intent = Intent(this, StudentTeacherLoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            // Clear session data
+            val sessionManager = SessionManager(this)
+            sessionManager.clearSession()
+            
+            // Navigate back to role selection page and clear entire back stack
+            val intent = Intent(this, RoleSelectionActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
         }

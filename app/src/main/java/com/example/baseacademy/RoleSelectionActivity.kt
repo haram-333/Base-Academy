@@ -7,10 +7,13 @@ import androidx.appcompat.app.AppCompatActivity
 
 class RoleSelectionActivity : AppCompatActivity() {
     
+    private lateinit var adminRepository: AdminRepository
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_role_selection)
         
+        adminRepository = AdminRepository(this)
         setupClickListeners()
     }
     
@@ -18,8 +21,7 @@ class RoleSelectionActivity : AppCompatActivity() {
         // Admin button
         val adminBtn = findViewById<LinearLayout>(R.id.admin_btn)
         adminBtn.setOnClickListener {
-            val intent = Intent(this, AdminLoginActivity::class.java)
-            startActivity(intent)
+            checkAdminAndNavigate()
         }
         
         // Student button
@@ -34,6 +36,20 @@ class RoleSelectionActivity : AppCompatActivity() {
         teacherBtn.setOnClickListener {
             val intent = Intent(this, TeacherLoginActivity::class.java)
             startActivity(intent)
+        }
+    }
+    
+    private fun checkAdminAndNavigate() {
+        adminRepository.hasAnyAdmin { hasAdmin ->
+            if (hasAdmin) {
+                // Admin exists, go to login
+                val intent = Intent(this, AdminLoginActivity::class.java)
+                startActivity(intent)
+            } else {
+                // No admin exists, go to setup
+                val intent = Intent(this, SetupActivity::class.java)
+                startActivity(intent)
+            }
         }
     }
 }

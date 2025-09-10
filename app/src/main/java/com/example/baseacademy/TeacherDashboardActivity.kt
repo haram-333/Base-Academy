@@ -21,9 +21,9 @@ class TeacherDashboardActivity : AppCompatActivity() {
     }
     
     override fun onBackPressed() {
-        // Navigate to StudentTeacherLoginActivity instead of going back through stack
-        val intent = Intent(this, StudentTeacherLoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        // Navigate to RoleSelectionActivity and clear entire back stack
+        val intent = Intent(this, RoleSelectionActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
     }

@@ -59,7 +59,6 @@
             android:id="@+id/profileName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Alex Chen"
             android:textColor="#0F172A"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -70,7 +69,6 @@
             android:id="@+id/profileRole"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="System Administrator"
             android:textColor="#64748B"
             android:textSize="16sp"
             android:layout_marginTop="4dp" />
@@ -80,7 +78,6 @@
             android:id="@+id/profileEmail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="admin@example.com"
             android:textColor="#64748B"
             android:textSize="14sp"
             android:layout_marginTop="2dp" />
@@ -90,7 +87,6 @@
             android:id="@+id/profileJoinDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Joined 2018"
             android:textColor="#94A3B8"
             android:textSize="14sp"
             android:layout_marginTop="2dp" />

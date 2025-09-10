@@ -9,7 +9,7 @@ class TeacherRepository(private val context: Context) {
 
     fun listenTeachers(onChange: (List<Teacher>) -> Unit): ListenerRegistration {
         return db.collection("teachers")
-            .orderBy("name")
+            .orderBy("teacherId", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snap, _ ->
                 val list = snap?.documents?.mapNotNull { doc ->
                     val id = doc.getString("teacherId") ?: doc.id

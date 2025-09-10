@@ -14,6 +14,7 @@ class AdminManagementActivity : AppCompatActivity() {
     private lateinit var adminsContainer: LinearLayout
     private lateinit var btnAddAdmin: Button
     private lateinit var adminRepository: AdminRepository
+    private var isLoadingAdmins: Boolean = false
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,7 +23,7 @@ class AdminManagementActivity : AppCompatActivity() {
         adminRepository = AdminRepository(this)
         initializeViews()
         setupClickListeners()
-        loadAdmins()
+        // Removed initial load here; we'll load in onResume to avoid overlapping async calls
     }
     
     private fun initializeViews() {
@@ -38,16 +39,19 @@ class AdminManagementActivity : AppCompatActivity() {
     }
     
     private fun loadAdmins() {
+        if (isLoadingAdmins) return
+        isLoadingAdmins = true
         adminsContainer.removeAllViews()
         
-        val admins = adminRepository.getAllAdmins()
-        
-        if (admins.isEmpty()) {
-            showEmptyState()
-        } else {
-            admins.forEach { admin ->
-                createAdminView(admin)
+        adminRepository.getAllAdmins { admins ->
+            if (admins.isEmpty()) {
+                showEmptyState()
+            } else {
+                admins.forEach { admin ->
+                    createAdminView(admin)
+                }
             }
+            isLoadingAdmins = false
         }
     }
     
@@ -74,37 +78,66 @@ class AdminManagementActivity : AppCompatActivity() {
             deleteAdmin(admin)
         }
         
+        // Add spacing between rows
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.setMargins(0, 0, 0, toPx(12))
+        adminView.layoutParams = params
+        
         adminsContainer.addView(adminView)
     }
     
     private fun deleteAdmin(admin: Admin) {
-        val success = adminRepository.deleteAdmin(admin.id)
-        
-        if (success) {
-            Toast.makeText(this, "Admin deleted successfully", Toast.LENGTH_SHORT).show()
-            loadAdmins() // Refresh the list
+        adminRepository.deleteAdmin(admin.id) { success ->
+            if (success) {
+                Toast.makeText(this, "Admin deleted successfully", Toast.LENGTH_SHORT).show()
 
-            // If no admins remain, clear session and redirect to Login
-            if (!adminRepository.hasAnyAdmin()) {
-                // Clear any stored admin auth/session info
-                getSharedPreferences("auth_prefs", MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .apply()
+                // If the deleted admin is the currently logged-in admin, log out immediately
+                val sessionManager = SessionManager(this)
+                val currentSession = sessionManager.getSessionData()
+                if (currentSession != null && currentSession.userEmail == admin.email) {
+                    // Clear session and navigate to role selection
+                    sessionManager.clearSession()
+                    val intent = Intent(this, RoleSelectionActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                    finish()
+                    return@deleteAdmin
+                }
 
-                // Navigate to the login screen and clear back stack
-                val intent = Intent(this, RoleSelectionActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                finish()
+                loadAdmins() // Refresh the list
+
+                // Check if any admins remain
+                adminRepository.hasAnyAdmin { hasAdmin ->
+                    if (!hasAdmin) {
+                        // Clear any stored admin auth/session info
+                        getSharedPreferences("auth_prefs", MODE_PRIVATE)
+                            .edit()
+                            .clear()
+                            .apply()
+
+                        // Navigate to the login screen and clear back stack
+                        val intent = Intent(this, RoleSelectionActivity::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        startActivity(intent)
+                        finish()
+                    }
+                }
+            } else {
+                Toast.makeText(this, "Error deleting admin", Toast.LENGTH_SHORT).show()
             }
-        } else {
-            Toast.makeText(this, "Error deleting admin", Toast.LENGTH_SHORT).show()
         }
+    }
+    
+    private fun toPx(dp: Int): Int {
+        val density = resources.displayMetrics.density
+        return (dp * density + 0.5f).toInt()
     }
     
     override fun onResume() {
         super.onResume()
-        loadAdmins() // Refresh when returning from AddAdminActivity
+        loadAdmins() // Refresh when returning from AddAdminActivity or on first display
     }
 }
