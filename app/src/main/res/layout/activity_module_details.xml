@@ -30,8 +30,7 @@
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="#111827"
-            android:gravity="center"
-            android:paddingEnd="40dp"/>
+            android:gravity="center"/>
     </LinearLayout>
 
     <!-- MAIN CONTENT -->
@@ -56,7 +55,7 @@
                 android:id="@+id/module_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Introduction to Python"
+                android:text="Loading..."
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="#111827"/>
@@ -65,7 +64,7 @@
                 android:id="@+id/module_number"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Module 1"
+                android:text=""
                 android:textSize="14sp"
                 android:textColor="#6B7280"
                 android:paddingTop="4dp"/>
@@ -75,32 +74,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:weightSum="2"
                 android:layout_marginTop="16dp">
 
                 <Button
                     android:id="@+id/btn_edit_module"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="Edit Module"
                     android:textColor="#FFFFFF"
                     android:backgroundTint="#2563EB"
                     android:drawableStart="@drawable/ic_edit"/>
-
-                <Space
-                    android:layout_width="8dp"
-                    android:layout_height="wrap_content"/>
-
-                <Button
-                    android:id="@+id/btn_add_material"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Add Material"
-                    android:textColor="#111827"
-                    android:backgroundTint="#F3F4F6"
-                    android:drawableStart="@drawable/ic_add"/>
             </LinearLayout>
 
             <!-- Description -->
@@ -116,7 +99,7 @@
                 android:id="@+id/module_description"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="This module provides a foundational understanding of Python programming. We will cover basic syntax, data types, and control structures. By the end of this module, you will be able to write simple Python scripts."
+                android:text="Loading description..."
                 android:textSize="14sp"
                 android:textColor="#374151"
                 android:layout_marginTop="8dp"/>
@@ -137,6 +120,30 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="8dp">
+
+                <!-- Loading indicator -->
+                <LinearLayout
+                    android:id="@+id/loading_materials"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="16dp"
+                    android:background="@drawable/rounded_white_box"
+                    android:layout_marginBottom="8dp">
+
+                    <ProgressBar
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="12dp"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Loading materials..."
+                        android:textSize="14sp"
+                        android:textColor="#6B7280"/>
+                </LinearLayout>
 
                 <!-- Materials will be added dynamically here -->
             </LinearLayout>

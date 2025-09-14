@@ -26,13 +26,30 @@
             android:textSize="14sp"
             android:textColor="#64748B" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Dr. Alex Doe"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#137FEC" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ProgressBar
+                android:id="@+id/loading_teacher_name"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="8dp"
+                android:indeterminateTint="#137FEC"
+                android:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvTeacherName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#137FEC" />
+
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Scrollable Content -->
@@ -84,172 +101,72 @@
                         android:focusable="true" />
                 </LinearLayout>
 
+                <!-- Loading State for Courses -->
+                <LinearLayout
+                    android:id="@+id/loading_courses_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:visibility="visible">
+
+                    <ProgressBar
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Loading your courses..."
+                        android:textColor="#64748B"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
                 <!-- Horizontal Scroll for Courses -->
                 <HorizontalScrollView
+                    android:id="@+id/horizontal_scroll_view"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:scrollbars="none"
-                    android:layout_marginTop="12dp">
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone">
 
                     <LinearLayout
+                        android:id="@+id/courses_container"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal" />
 
-                        <!-- Course Card 1 -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/course_card_1"
-                            android:layout_width="250dp"
-                            android:layout_height="160dp"
-                            android:layout_marginEnd="12dp"
-                            app:cardCornerRadius="16dp"
-                            app:cardElevation="4dp"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <RelativeLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent">
-
-                                <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    android:src="@drawable/course1" />
-
-                                <View
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:background="#80000000" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical"
-                                    android:padding="8dp"
-                                    android:layout_alignParentBottom="true">
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Intro to Programming"
-                                        android:textColor="#FFFFFF"
-                                        android:textStyle="bold"
-                                        android:textSize="16sp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="32 Students"
-                                        android:textColor="#FFFFFF"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-                            </RelativeLayout>
-                        </androidx.cardview.widget.CardView>
-
-                        <!-- Course Card 2 -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/course_card_2"
-                            android:layout_width="250dp"
-                            android:layout_height="160dp"
-                            android:layout_marginEnd="12dp"
-                            app:cardCornerRadius="16dp"
-                            app:cardElevation="4dp"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <RelativeLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent">
-
-                                <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    android:src="@drawable/course2" />
-
-                                <View
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:background="#80000000" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical"
-                                    android:padding="8dp"
-                                    android:layout_alignParentBottom="true">
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Data Structures"
-                                        android:textColor="#FFFFFF"
-                                        android:textStyle="bold"
-                                        android:textSize="16sp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="28 Students"
-                                        android:textColor="#FFFFFF"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-                            </RelativeLayout>
-                        </androidx.cardview.widget.CardView>
-
-                        <!-- Course Card 3 -->
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/course_card_3"
-                            android:layout_width="250dp"
-                            android:layout_height="160dp"
-                            android:layout_marginEnd="12dp"
-                            app:cardCornerRadius="16dp"
-                            app:cardElevation="4dp"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <RelativeLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent">
-
-                                <ImageView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    android:src="@drawable/course3" />
-
-                                <View
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:background="#80000000" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical"
-                                    android:padding="8dp"
-                                    android:layout_alignParentBottom="true">
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Web Development"
-                                        android:textColor="#FFFFFF"
-                                        android:textStyle="bold"
-                                        android:textSize="16sp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="35 Students"
-                                        android:textColor="#FFFFFF"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-                            </RelativeLayout>
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
                 </HorizontalScrollView>
+
+                <!-- Empty State for Courses -->
+                <LinearLayout
+                    android:id="@+id/empty_courses_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="No courses assigned yet"
+                        android:textColor="#64748B"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Contact admin to get courses assigned"
+                        android:textColor="#94A3B8"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Recent Submissions -->
@@ -267,98 +184,63 @@
                     android:textStyle="bold"
                     android:textColor="#137FEC" />
 
-                <!-- Submission 1 -->
-                <androidx.cardview.widget.CardView
+                <!-- Loading State for Submissions -->
+                <LinearLayout
+                    android:id="@+id/loading_submissions_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="3dp">
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:visibility="visible">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <ProgressBar
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:layout_marginBottom="16dp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Jane Smith submitted Programming Assignment 1"
-                            android:textColor="#1E293B"
-                            android:textStyle="bold"
-                            android:textSize="14sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Loading recent submissions..."
+                        android:textColor="#64748B"
+                        android:textSize="14sp" />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="May 10, 2024 - 10:30 AM"
-                            android:textSize="12sp"
-                            android:textColor="#64748B" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Submission 2 -->
-                <androidx.cardview.widget.CardView
+                <!-- Dynamic Submissions Container -->
+                <LinearLayout
+                    android:id="@+id/submissions_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="3dp">
+                    android:orientation="vertical"
+                    android:visibility="gone" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Mike Johnson submitted Data Structures Quiz"
-                            android:textColor="#1E293B"
-                            android:textStyle="bold"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="May 9, 2024 - 2:15 PM"
-                            android:textSize="12sp"
-                            android:textColor="#64748B" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Submission 3 -->
-                <androidx.cardview.widget.CardView
+                <!-- Empty State for Submissions -->
+                <LinearLayout
+                    android:id="@+id/empty_submissions_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="3dp">
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="32dp"
+                    android:visibility="gone">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:text="No recent submissions"
+                        android:textColor="#64748B"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Sarah Wilson submitted Web Dev Project"
-                            android:textColor="#1E293B"
-                            android:textStyle="bold"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="May 8, 2024 - 4:45 PM"
-                            android:textSize="12sp"
-                            android:textColor="#64748B" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Submissions will appear here when students submit assignments"
+                        android:textColor="#94A3B8"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

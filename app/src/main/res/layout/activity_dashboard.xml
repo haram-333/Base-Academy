@@ -8,16 +8,22 @@
     android:fitsSystemWindows="true"
     tools:context=".DashboardActivity">
 
-    <!-- Scrollable content -->
-    <ScrollView
-        android:id="@+id/scrollView"
+    <!-- Swipe to refresh -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:fillViewport="true"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bottom_nav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Scrollable content -->
+        <ScrollView
+            android:id="@+id/scrollView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -71,256 +77,74 @@
 
             </LinearLayout>
 
+
+            <!-- Loading State for Courses -->
+            <LinearLayout
+                android:id="@+id/loading_courses_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp"
+                android:visibility="visible">
+
+                <ProgressBar
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Loading your courses..."
+                    android:textColor="#64748B"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
             <!-- Horizontal Courses Scroll -->
             <HorizontalScrollView
+                android:id="@+id/horizontal_scroll_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+                android:visibility="gone">
 
                 <LinearLayout
+                    android:id="@+id/courses_container"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal" />
 
-                    <!-- Single Course Card -->
-                    <FrameLayout
-                        android:id="@+id/course_card_1"
-                        android:layout_width="250dp"
-                        android:layout_height="160dp"
-                        android:layout_marginEnd="12dp"
-                        android:layout_marginStart="0dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/course1"
-                            android:contentDescription="Course Image" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="#66000000" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="12dp"
-                            android:layout_gravity="bottom"
-                            android:gravity="bottom">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Introduction to Programming"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:textSize="16sp" />
-
-                            <!-- Progress -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:layout_marginTop="8dp"
-                                android:gravity="center_vertical">
-
-                                <ProgressBar
-                                    android:layout_width="0dp"
-                                    android:layout_height="6dp"
-                                    android:layout_weight="1"
-                                    style="?android:attr/progressBarStyleHorizontal"
-                                    android:progress="60"
-                                    android:progressTint="#FFFFFF"
-                                    android:progressBackgroundTint="#80FFFFFF" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="60%"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="12sp"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <!-- Course Card 2 -->
-                    <FrameLayout
-                        android:id="@+id/course_card_2"
-                        android:layout_width="250dp"
-                        android:layout_height="160dp"
-                        android:layout_marginEnd="12dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/course2"
-                            android:contentDescription="Course Image" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="#66000000" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="12dp"
-                            android:layout_gravity="bottom"
-                            android:gravity="bottom">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Data Structures"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:textSize="16sp" />
-
-                            <!-- Progress -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:layout_marginTop="8dp"
-                                android:gravity="center_vertical">
-
-                                <ProgressBar
-                                    android:layout_width="0dp"
-                                    android:layout_height="6dp"
-                                    android:layout_weight="1"
-                                    style="?android:attr/progressBarStyleHorizontal"
-                                    android:progress="30"
-                                    android:progressTint="#FFFFFF"
-                                    android:progressBackgroundTint="#80FFFFFF" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="30%"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="12sp"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <!-- Course Card 3 -->
-                    <FrameLayout
-                        android:id="@+id/course_card_3"
-                        android:layout_width="250dp"
-                        android:layout_height="160dp"
-                        android:layout_marginEnd="12dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/course3"
-                            android:contentDescription="Course Image" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="#66000000" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="12dp"
-                            android:layout_gravity="bottom"
-                            android:gravity="bottom">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Web Development"
-                                android:textColor="#FFFFFF"
-                                android:textStyle="bold"
-                                android:textSize="16sp" />
-
-                            <!-- Progress -->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:layout_marginTop="8dp"
-                                android:gravity="center_vertical">
-
-                                <ProgressBar
-                                    android:layout_width="0dp"
-                                    android:layout_height="6dp"
-                                    android:layout_weight="1"
-                                    style="?android:attr/progressBarStyleHorizontal"
-                                    android:progress="80"
-                                    android:progressTint="#FFFFFF"
-                                    android:progressBackgroundTint="#80FFFFFF" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="80%"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="12sp"
-                                    android:layout_marginStart="8dp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <!-- View All Courses Button -->
-                    <LinearLayout
-                        android:id="@+id/view_all_courses_btn"
-                        android:layout_width="120dp"
-                        android:layout_height="160dp"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:background="@drawable/card_bg"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:padding="16dp"
-                        android:layout_marginEnd="12dp">
-
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@drawable/ic_courses"
-                            android:tint="#137FEC" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="View All"
-                            android:textColor="#137FEC"
-                            android:textStyle="bold"
-                            android:textSize="14sp"
-                            android:layout_marginTop="8dp"
-                            android:gravity="center" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Courses"
-                            android:textColor="#137FEC"
-                            android:textStyle="bold"
-                            android:textSize="14sp"
-                            android:gravity="center" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
             </HorizontalScrollView>
+
+            <!-- Empty State for Courses -->
+            <LinearLayout
+                android:id="@+id/empty_courses_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No courses enrolled yet"
+                    android:textColor="#64748B"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Enroll in a course to get started"
+                    android:textColor="#94A3B8"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
 
             <!-- Upcoming Assignments -->
             <TextView
@@ -332,51 +156,72 @@
                 android:textStyle="bold"
                 android:layout_marginTop="24dp" />
 
-            <!-- Assignment Card 1 -->
+            <!-- Loading State for Assignments -->
             <LinearLayout
-                android:id="@+id/assignment_card_1"
+                android:id="@+id/loading_assignments_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="12dp"
-                android:background="@drawable/card_bg"
-                android:layout_marginTop="12dp"
-                android:elevation="2dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="16dp"
+                android:visibility="visible">
+
+                <ProgressBar
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:indeterminateTint="#3B82F6" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Loading assignments..."
+                    android:textSize="14sp"
+                    android:textColor="#64748B"
+                    android:layout_marginTop="8dp" />
+
+            </LinearLayout>
+
+            <!-- Empty State for Assignments -->
+            <LinearLayout
+                android:id="@+id/empty_assignments_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="16dp"
+                android:visibility="gone">
 
                 <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/circle_bg"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_assignment" />
+                    android:src="@drawable/ic_assignment"
+                    android:tint="#94A3B8"
+                    android:alpha="0.5" />
 
-                <LinearLayout
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
+                    android:text="No upcoming assignments"
+                    android:textSize="14sp"
+                    android:textColor="#64748B"
+                    android:layout_marginTop="8dp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Programming Assignment 1"
-                        android:textColor="#1E293B"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Due: May 15, 2024"
-                        android:textColor="#64748B"
-                        android:textSize="12sp" />
-                </LinearLayout>
             </LinearLayout>
+
+            <!-- Dynamic Assignments Container -->
+            <LinearLayout
+                android:id="@+id/assignments_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
 
 
         </LinearLayout>
-    </ScrollView>
+        </ScrollView>
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <!-- Bottom Navigation -->
     <LinearLayout

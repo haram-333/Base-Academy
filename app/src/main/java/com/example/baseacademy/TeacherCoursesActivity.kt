@@ -10,12 +10,17 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import org.json.JSONObject
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.firebase.firestore.FirebaseFirestore
 
 class TeacherCoursesActivity : AppCompatActivity() {
     
     private var courseName: String = ""
-    private var courseData: JSONObject? = null
+    private var courseCode: String = ""
+    private var courseId: String = ""
+    private var teacherId: String = ""
+    private lateinit var swipeRefreshLayout: SwipeRefreshLayout
+    private val db = FirebaseFirestore.getInstance()
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,252 +29,274 @@ class TeacherCoursesActivity : AppCompatActivity() {
         // Fix punch hole issue
         window.decorView.fitsSystemWindows = true
         
-        // Get course name from intent
-        courseName = intent.getStringExtra("course_name") ?: "Introduction to Programming"
+        // Get course name and code from intent
+        courseName = intent.getStringExtra("course_name") ?: ""
+        courseCode = intent.getStringExtra("course_description") ?: ""
         
         loadCourseData()
+        
+        // Initialize swipe refresh
+        swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout)
+        swipeRefreshLayout.setOnRefreshListener {
+            loadCourseData()
+        }
+        
         setupClickListeners()
         setupBottomNavigation()
     }
     
     private fun loadCourseData() {
-        try {
-            val inputStream = assets.open("course_data.json")
-            val json = inputStream.bufferedReader().use { it.readText() }
-            courseData = JSONObject(json)
-            updateCourseContent()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-    
-    private fun updateCourseContent() {
-        if (courseData == null) return
+        val session = SessionManager(this)
+        teacherId = session.getUserId() ?: ""
         
-        try {
-            val courses = courseData!!.getJSONArray("courses")
-            var course: JSONObject? = null
-            
-            for (i in 0 until courses.length()) {
-                val courseObj = courses.getJSONObject(i)
-                if (courseObj.getString("name") == courseName) {
-                    course = courseObj
-                    break
+        if (teacherId.isBlank() || courseName.isBlank()) {
+            showEmptyState()
+            return
+        }
+        
+        // Load course data from Firebase
+        db.collection("teachers").document(teacherId)
+            .collection("courses")
+            .whereEqualTo("title", courseName)
+            .get()
+            .addOnSuccessListener { snap ->
+                if (snap.isEmpty) {
+                    showEmptyState()
+                } else {
+                    val courseDoc = snap.documents.first()
+                    courseId = courseDoc.id
+                    updateCourseContent(courseDoc)
+                    loadEnrolledStudentsCount()
                 }
             }
+            .addOnFailureListener {
+                showEmptyState()
+            }
+    }
+    
+    private fun updateCourseContent(courseDoc: com.google.firebase.firestore.DocumentSnapshot) {
+        try {
+            val courseTitle = courseDoc.getString("title") ?: courseName
+            val courseCode = courseDoc.getString("code") ?: ""
             
-            if (course != null) {
                 // Update course banner title
                 val courseBannerTitle = findViewById<TextView>(R.id.course_banner_title)
-                courseBannerTitle?.text = course.getString("title")
+            courseBannerTitle?.text = courseTitle
                 
                 // Update header title
                 val headerTitle = findViewById<TextView>(R.id.headerTitle)
-                headerTitle?.text = "${course.getString("title")} Management"
-                
-                // Load dynamic modules and assignments
-                loadModules(course.getJSONArray("modules"))
-                loadAssignments(course.getJSONArray("assignments"))
-            }
+            headerTitle?.text = "$courseTitle Management"
+            
+            // Load modules and assignments from Firebase
+            loadModules()
+            loadAssignments()
+            
         } catch (e: Exception) {
             e.printStackTrace()
+            showEmptyState()
         }
     }
     
-    private fun loadModules(modules: org.json.JSONArray) {
-        try {
-            // Clear existing static module and replace with dynamic ones
+    private fun showEmptyState() {
+        // Show empty state for the entire course
+        val courseBannerTitle = findViewById<TextView>(R.id.course_banner_title)
+        courseBannerTitle?.text = courseName
+        
+        val headerTitle = findViewById<TextView>(R.id.headerTitle)
+        headerTitle?.text = "$courseName Management"
+        
+        loadModules()
+        loadAssignments()
+    }
+    
+    private fun loadModules() {
+        if (courseId.isBlank() || teacherId.isBlank()) {
+            showEmptyModules()
+            return
+        }
+        
             val moduleContainer = findViewById<LinearLayout>(R.id.modules_container)
             moduleContainer?.removeAllViews()
             
-            for (i in 0 until modules.length()) {
-                val module = modules.getJSONObject(i)
-                val moduleView = createModuleView(module, i)
-                moduleContainer?.addView(moduleView)
+        // Show loading state
+        val loadingView = LayoutInflater.from(this).inflate(R.layout.item_empty_state, null)
+        val loadingText = loadingView.findViewById<TextView>(R.id.empty_text)
+        loadingText?.text = "Loading modules..."
+        moduleContainer?.addView(loadingView)
+        
+        // Load modules from Firebase - only show published modules
+        db.collection("teachers")
+            .document(teacherId)
+            .collection("courses")
+            .document(courseId)
+            .collection("modules")
+            .whereEqualTo("status", "published")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                moduleContainer?.removeAllViews()
                 
-                // Add spacing between modules (except for the last one)
-                if (i < modules.length() - 1) {
-                    val spacing = View(this)
-                    spacing.layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        16
-                    )
-                    moduleContainer?.addView(spacing)
+                if (snapshot.isEmpty) {
+                    showEmptyModules()
+                } else {
+                    // Sort documents by moduleNumber in ascending order
+                    val sortedDocs = snapshot.documents.sortedBy { doc ->
+                        doc.getLong("moduleNumber") ?: 0L
+                    }
+                    
+                    sortedDocs.forEach { moduleDoc ->
+                        val moduleView = ModuleAssignmentViewUtils.createModuleView(
+                            this,
+                            moduleDoc,
+                            onModuleClick = { moduleId ->
+                                // Navigate to module details
+                                val intent = Intent(this, ModuleDetailsActivity::class.java)
+                                intent.putExtra("module_id", moduleId)
+                                intent.putExtra("course_name", courseName)
+                                intent.putExtra("course_id", courseId)
+                                intent.putExtra("teacher_id", teacherId)
+                                startActivity(intent)
+                            }
+                        )
+                        moduleContainer?.addView(moduleView)
+                    }
                 }
+                
+                // Stop swipe refresh
+                swipeRefreshLayout.isRefreshing = false
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+            .addOnFailureListener { e ->
+                moduleContainer?.removeAllViews()
+                showEmptyModules()
+                android.widget.Toast.makeText(this, "Failed to load modules: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                
+                // Stop swipe refresh
+                swipeRefreshLayout.isRefreshing = false
+            }
     }
     
-    private fun loadAssignments(assignments: org.json.JSONArray) {
-        try {
-            // Clear existing static assignment and replace with dynamic ones
+    private fun loadAssignments() {
+        if (courseId.isBlank() || teacherId.isBlank()) {
+            showEmptyAssignments()
+            return
+        }
+        
             val assignmentContainer = findViewById<LinearLayout>(R.id.assignments_container)
             assignmentContainer?.removeAllViews()
             
-            for (i in 0 until assignments.length()) {
-                val assignment = assignments.getJSONObject(i)
-                val assignmentView = createAssignmentView(assignment, i)
-                assignmentContainer?.addView(assignmentView)
+        // Show loading state
+        val loadingView = LayoutInflater.from(this).inflate(R.layout.item_empty_state, null)
+        val loadingText = loadingView.findViewById<TextView>(R.id.empty_text)
+        loadingText?.text = "Loading assignments..."
+        assignmentContainer?.addView(loadingView)
+        
+        // Load assignments from Firebase
+        db.collection("teachers")
+            .document(teacherId)
+            .collection("courses")
+            .document(courseId)
+            .collection("assignments")
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                assignmentContainer?.removeAllViews()
                 
-                // Add spacing between assignments (except for the last one)
-                if (i < assignments.length() - 1) {
-                    val spacing = View(this)
-                    spacing.layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        16
-                    )
-                    assignmentContainer?.addView(spacing)
+                if (snapshot.isEmpty) {
+                    showEmptyAssignments()
+                } else {
+                    snapshot.documents.forEach { assignmentDoc ->
+                        val assignmentView = ModuleAssignmentViewUtils.createAssignmentView(
+                            this,
+                            assignmentDoc,
+                            onAssignmentClick = { assignmentId ->
+                                // Open assignment details page
+                                val intent = Intent(this, AssignmentDetailsActivity::class.java)
+                                intent.putExtra("course_name", courseName)
+                                intent.putExtra("assignment_document_id", assignmentId)
+                                intent.putExtra("teacher_id", teacherId)
+                                intent.putExtra("course_id", courseId)
+                                startActivity(intent)
+                            }
+                        )
+                        assignmentContainer?.addView(assignmentView)
+                    }
                 }
+                
+                // Stop swipe refresh
+                swipeRefreshLayout.isRefreshing = false
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+            .addOnFailureListener { e ->
+                assignmentContainer?.removeAllViews()
+                showEmptyAssignments()
+                android.widget.Toast.makeText(this, "Failed to load assignments: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                
+                // Stop swipe refresh
+                swipeRefreshLayout.isRefreshing = false
+            }
     }
     
-    private fun createModuleView(module: JSONObject, index: Int): LinearLayout {
-        val inflater = LayoutInflater.from(this)
-        val moduleView = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            background = resources.getDrawable(R.drawable.module_card_bg, theme)
-            setPadding(32, 32, 32, 32)
+    private fun showEmptyModules() {
+        val moduleContainer = findViewById<LinearLayout>(R.id.modules_container)
+        moduleContainer?.removeAllViews()
+        
+        // Add empty state for modules
+        val emptyView = LayoutInflater.from(this).inflate(R.layout.item_empty_state, null)
+        val emptyText = emptyView.findViewById<TextView>(R.id.empty_text)
+        emptyText?.text = "No modules available yet"
+        moduleContainer?.addView(emptyView)
+    }
+    
+    private fun showEmptyAssignments() {
+        val assignmentContainer = findViewById<LinearLayout>(R.id.assignments_container)
+        assignmentContainer?.removeAllViews()
+        
+        // Add empty state for assignments
+        val emptyView = LayoutInflater.from(this).inflate(R.layout.item_empty_state, null)
+        val emptyText = emptyView.findViewById<TextView>(R.id.empty_text)
+        emptyText?.text = "No assignments available yet"
+        assignmentContainer?.addView(emptyView)
+    }
+    
+    private fun loadEnrolledStudentsCount() {
+        if (courseId.isBlank() || teacherId.isBlank()) return
+        
+        val courseRef = db.collection("teachers").document(teacherId)
+            .collection("courses").document(courseId)
+        
+        // Listen to enrolled students collection for real-time updates
+        courseRef.collection("enrolledStudents")
+            .addSnapshotListener { snapshot, e ->
+                if (e != null) {
+                    updateStudentsCount(0)
+                    return@addSnapshotListener
+                }
+                
+                val count = snapshot?.size() ?: 0
+                updateStudentsCount(count)
+            }
+    }
+    
+    private fun updateStudentsCount(count: Int) {
+        val studentsCountText = findViewById<TextView>(R.id.students_count_text)
+        studentsCountText?.text = "$count Student${if (count != 1) "s" else ""} Enrolled"
+    }
+    
+    private fun openEnrolledStudentsPage() {
+        if (courseId.isBlank() || teacherId.isBlank()) {
+            android.widget.Toast.makeText(this, "Course data not available", android.widget.Toast.LENGTH_SHORT).show()
+            return
         }
         
-        // Module icon
-        val iconView = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(128, 128)
-            setImageResource(R.drawable.ic_folder)
-            background = resources.getDrawable(R.drawable.circle_bg, theme)
-            setPadding(24, 24, 24, 24)
-        }
-        
-        // Module content
-        val contentLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            val params = layoutParams as LinearLayout.LayoutParams
-            params.marginStart = 24
-        }
-        
-        val titleView = TextView(this).apply {
-            text = module.getString("title")
-            textSize = 16f
-            setTextColor(resources.getColor(android.R.color.black, theme))
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        
-        val durationView = TextView(this).apply {
-            text = module.getString("duration")
-            textSize = 14f
-            setTextColor(resources.getColor(android.R.color.darker_gray, theme))
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.topMargin = 8
-            layoutParams = params
-        }
-        
-        contentLayout.addView(titleView)
-        contentLayout.addView(durationView)
-        
-        // Chevron icon
-        val chevronView = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(64, 64)
-            setImageResource(R.drawable.ic_chevron_right)
-            setColorFilter(resources.getColor(android.R.color.darker_gray, theme))
-        }
-        
-        moduleView.addView(iconView)
-        moduleView.addView(contentLayout)
-        moduleView.addView(chevronView)
-        
-        // Set click listener
-        moduleView.setOnClickListener {
-            val intent = Intent(this, ModuleDetailsActivity::class.java)
-            intent.putExtra("course_name", courseName)
-            intent.putExtra("module_index", index)
+        val intent = Intent(this, EnrolledStudentsActivity::class.java)
+        intent.putExtra("courseId", courseId)
+        intent.putExtra("teacherId", teacherId)
+        intent.putExtra("courseName", courseName)
+        intent.putExtra("courseCode", courseCode)
             startActivity(intent)
         }
         
-        return moduleView
-    }
     
-    private fun createAssignmentView(assignment: JSONObject, index: Int): LinearLayout {
-        val assignmentView = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            background = resources.getDrawable(R.drawable.module_card_bg, theme)
-            setPadding(32, 32, 32, 32)
-        }
-        
-        // Assignment icon
-        val iconView = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(128, 128)
-            setImageResource(R.drawable.ic_file)
-            background = resources.getDrawable(R.drawable.circle_bg, theme)
-            setPadding(24, 24, 24, 24)
-        }
-        
-        // Assignment content
-        val contentLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            val params = layoutParams as LinearLayout.LayoutParams
-            params.marginStart = 24
-        }
-        
-        val titleView = TextView(this).apply {
-            text = assignment.getString("title")
-            textSize = 16f
-            setTextColor(resources.getColor(android.R.color.black, theme))
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        
-        val dueDateView = TextView(this).apply {
-            text = "Due: ${assignment.getString("dueDate")}"
-            textSize = 14f
-            setTextColor(resources.getColor(android.R.color.darker_gray, theme))
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.topMargin = 8
-            layoutParams = params
-        }
-        
-        contentLayout.addView(titleView)
-        contentLayout.addView(dueDateView)
-        
-        // Chevron icon
-        val chevronView = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(64, 64)
-            setImageResource(R.drawable.ic_chevron_right)
-            setColorFilter(resources.getColor(android.R.color.darker_gray, theme))
-        }
-        
-        assignmentView.addView(iconView)
-        assignmentView.addView(contentLayout)
-        assignmentView.addView(chevronView)
-        
-        // Set click listener
-        assignmentView.setOnClickListener {
-            val intent = Intent(this, AssignmentDetailsActivity::class.java)
-            intent.putExtra("course_name", courseName)
-            intent.putExtra("assignment_index", index)
-            startActivity(intent)
-        }
-        
-        return assignmentView
-    }
+    
+    
     
     override fun onBackPressed() {
         // Navigate to TeacherDashboardActivity instead of going back through stack
@@ -289,13 +316,47 @@ class TeacherCoursesActivity : AppCompatActivity() {
             startActivity(intent)
         }
         
+        // Set up enrolled students section click listener
+        val studentsCountCard = findViewById<androidx.cardview.widget.CardView>(R.id.students_count_card)
+        studentsCountCard?.setOnClickListener {
+            openEnrolledStudentsPage()
+        }
+        
+        // Set up View All button
+        val viewStudentsButton = findViewById<Button>(R.id.view_students_button)
+        viewStudentsButton?.setOnClickListener {
+            openEnrolledStudentsPage()
+        }
+        
         // Module and assignment clicks are now handled in the dynamically created views
+        
+        // Set up Manage Modules button
+        val manageModulesButton = findViewById<Button>(R.id.manage_modules_button)
+        manageModulesButton?.setOnClickListener {
+            val intent = Intent(this, ManageModulesActivity::class.java)
+            intent.putExtra("courseId", courseId)
+            intent.putExtra("teacherId", teacherId)
+            intent.putExtra("courseName", courseName)
+            startActivity(intent)
+        }
+        
+        // Set up Manage Assignments button
+        val manageAssignmentsButton = findViewById<Button>(R.id.manage_assignments_button)
+        manageAssignmentsButton?.setOnClickListener {
+            val intent = Intent(this, ManageAssignmentsActivity::class.java)
+            intent.putExtra("courseId", courseId)
+            intent.putExtra("teacherId", teacherId)
+            intent.putExtra("courseName", courseName)
+            startActivity(intent)
+        }
         
         // Set up Add Module button
         val addModuleButton = findViewById<Button>(R.id.add_module_button)
         addModuleButton?.setOnClickListener {
             val intent = Intent(this, AddModuleActivity::class.java)
-            intent.putExtra("course_name", courseName)
+            intent.putExtra("courseId", courseId)
+            intent.putExtra("teacherId", teacherId)
+            intent.putExtra("courseName", courseName)
             startActivity(intent)
         }
         
@@ -303,7 +364,9 @@ class TeacherCoursesActivity : AppCompatActivity() {
         val createAssignmentButton = findViewById<Button>(R.id.create_assignment_button)
         createAssignmentButton?.setOnClickListener {
             val intent = Intent(this, CreateAssignmentActivity::class.java)
-            intent.putExtra("course_name", courseName)
+            intent.putExtra("courseId", courseId)
+            intent.putExtra("teacherId", teacherId)
+            intent.putExtra("courseName", courseName)
             startActivity(intent)
         }
     }
@@ -337,7 +400,7 @@ class TeacherCoursesActivity : AppCompatActivity() {
         // Notifications button
         val notificationsBtn = bottomNav.getChildAt(3) as LinearLayout
         notificationsBtn.setOnClickListener {
-            val intent = Intent(this, NotificationsActivity::class.java)
+            val intent = Intent(this, TeacherNotificationsActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
             startActivity(intent)
         }
@@ -350,4 +413,11 @@ class TeacherCoursesActivity : AppCompatActivity() {
             startActivity(intent)
         }
     }
+    
+    override fun onResume() {
+        super.onResume()
+        // Refresh course data when returning from manage modules or other activities
+        loadCourseData()
+    }
 }
+

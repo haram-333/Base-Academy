@@ -5,9 +5,11 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 
 class StudentLoginActivity : AppCompatActivity() {
     
@@ -97,6 +99,10 @@ class StudentLoginActivity : AppCompatActivity() {
     }
     
     private fun authenticateStudent(email: String, password: String) {
+        // Show loading overlay
+        val loadingOverlay = findViewById<LinearLayout>(R.id.loading_overlay)
+        loadingOverlay.visibility = android.view.View.VISIBLE
+        
         loginButton.isEnabled = false
         loginButton.text = "Logging in..."
         
@@ -105,6 +111,9 @@ class StudentLoginActivity : AppCompatActivity() {
             .whereEqualTo("systemEmail", email)
             .get()
             .addOnSuccessListener { documents ->
+                // Hide loading overlay
+                loadingOverlay.visibility = android.view.View.GONE
+                
                 if (documents.isEmpty) {
                     showError("Student not found. Please check your email or contact admin.")
                     resetLoginButton()
@@ -124,6 +133,9 @@ class StudentLoginActivity : AppCompatActivity() {
                         email
                     )
                     
+                    // Register FCM token for push notifications
+                    registerFCMToken(studentDoc.getString("studentId") ?: "")
+                    
                     // Login successful
                     val intent = Intent(this, DashboardActivity::class.java)
                     intent.putExtra("studentId", studentDoc.getString("studentId"))
@@ -137,6 +149,8 @@ class StudentLoginActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener { exception ->
+                // Hide loading overlay
+                loadingOverlay.visibility = android.view.View.GONE
                 showError("Login failed: ${exception.message}")
                 resetLoginButton()
             }
@@ -149,5 +163,28 @@ class StudentLoginActivity : AppCompatActivity() {
     private fun resetLoginButton() {
         loginButton.isEnabled = true
         loginButton.text = "Login"
+    }
+    
+    private fun registerFCMToken(studentId: String) {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                return@addOnCompleteListener
+            }
+            
+            // Get new FCM registration token
+            val token = task.result
+            
+            // Save token to student's document
+            db.collection("students")
+                .document(studentId)
+                .update("fcmToken", token)
+                .addOnSuccessListener {
+                    // Token saved successfully
+                }
+                .addOnFailureListener { e ->
+                    // Handle error
+                    e.printStackTrace()
+                }
+        }
     }
 }

@@ -1,10 +1,15 @@
 package com.example.baseacademy
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class SplashActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
@@ -14,11 +19,27 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
         
         sessionManager = SessionManager(this)
+        
+        // Request notification permission for Android 13+
+        requestNotificationPermission()
 
         // Wait 2 seconds then check for existing session or admin setup
         Handler(Looper.getMainLooper()).postDelayed({
             checkSessionOrAdminSetup()
         }, 2000)
+    }
+    
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) 
+                != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
+        }
     }
     
     private fun checkSessionOrAdminSetup() {

@@ -39,17 +39,23 @@
             android:textColor="#64748B"
             android:textSize="14sp"
             android:layout_marginTop="4dp" />
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/assignment_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Pending"
-        android:textColor="#F59E0B"
-        android:textStyle="bold"
-        android:textSize="12sp"
-        android:background="@drawable/pending_badge"
-        android:padding="6dp" />
+        <TextView
+            android:id="@+id/assignment_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pending"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="11sp"
+            android:background="@drawable/pending_badge"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:layout_marginTop="8dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 
 </LinearLayout>

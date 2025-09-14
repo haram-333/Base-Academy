@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
 // KTX imports removed; use non-KTX APIs
 
 class MainActivity : ComponentActivity() {
@@ -25,6 +27,9 @@ class MainActivity : ComponentActivity() {
         // Initialize Firebase
         FirebaseApp.initializeApp(this)
         firebaseAnalytics = FirebaseAnalytics.getInstance(this)
+        
+        // Configure Firebase Firestore to prevent SQLiteBlobTooBigException
+        configureFirebaseFirestore()
         
         // Check if Firebase is initialized
         val firebaseApp = FirebaseApp.getInstance()
@@ -40,6 +45,33 @@ class MainActivity : ComponentActivity() {
                     FirebaseStatusScreen()
                 }
             }
+        }
+    }
+    
+    private fun configureFirebaseFirestore() {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            
+            // Configure Firestore settings to prevent SQLiteBlobTooBigException
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setPersistenceEnabled(false) // Disable local persistence completely
+                .setCacheSizeBytes(FirebaseFirestoreSettings.CACHE_SIZE_UNLIMITED) // Allow unlimited cache
+                .build()
+            
+            db.firestoreSettings = settings
+            
+            // Clear any existing corrupted cache
+            db.clearPersistence().addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("Firebase", "Firestore cache cleared successfully")
+                } else {
+                    Log.w("Firebase", "Failed to clear Firestore cache: ${task.exception?.message}")
+                }
+            }
+            
+            Log.d("Firebase", "Firestore configured with persistence disabled")
+        } catch (e: Exception) {
+            Log.e("Firebase", "Error configuring Firestore: ${e.message}")
         }
     }
 }

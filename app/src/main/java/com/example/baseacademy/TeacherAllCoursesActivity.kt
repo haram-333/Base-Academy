@@ -2,11 +2,20 @@ package com.example.baseacademy
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.firebase.firestore.FirebaseFirestore
 
 class TeacherAllCoursesActivity : AppCompatActivity() {
+    
+    private val db = FirebaseFirestore.getInstance()
+    private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -15,8 +24,14 @@ class TeacherAllCoursesActivity : AppCompatActivity() {
         // Fix punch hole issue
         window.decorView.fitsSystemWindows = true
         
-        setupClickListeners()
+        // Initialize swipe refresh
+        swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout)
+        swipeRefreshLayout.setOnRefreshListener {
+            loadTeacherCourses()
+        }
+        
         setupBottomNavigation()
+        loadTeacherCourses()
     }
     
     override fun onBackPressed() {
@@ -27,56 +42,111 @@ class TeacherAllCoursesActivity : AppCompatActivity() {
         finish()
     }
     
-    private fun setupClickListeners() {
-        // Set up course cards click listeners
-        setupCourseCards()
+    private fun loadTeacherCourses() {
+        val session = SessionManager(this)
+        val teacherId = session.getUserId()
+        
+        if (teacherId.isNullOrBlank()) {
+            showEmptyCourses()
+            return
+        }
+        
+        // Show loading state
+        showLoadingCourses()
+        
+        // Load courses from Firebase
+        db.collection("teachers").document(teacherId)
+            .collection("courses")
+            .get()
+            .addOnSuccessListener { snap ->
+                if (snap.isEmpty) {
+                    showEmptyCourses()
+                } else {
+                    showCourses(snap.documents)
+                }
+            }
+            .addOnFailureListener {
+                showEmptyCourses()
+            }
     }
     
-    private fun setupCourseCards() {
-        // Set up course card 1 click listener
-        val courseCard1 = findViewById<CardView>(R.id.course_card_1)
-        courseCard1.setOnClickListener {
+    private fun showLoadingCourses() {
+        val loadingContainer = findViewById<LinearLayout>(R.id.loading_courses_container)
+        val coursesContainer = findViewById<LinearLayout>(R.id.courses_container)
+        val emptyContainer = findViewById<LinearLayout>(R.id.empty_courses_container)
+        
+        loadingContainer.visibility = View.VISIBLE
+        coursesContainer.visibility = View.GONE
+        emptyContainer.visibility = View.GONE
+    }
+    
+    private fun showEmptyCourses() {
+        val loadingContainer = findViewById<LinearLayout>(R.id.loading_courses_container)
+        val coursesContainer = findViewById<LinearLayout>(R.id.courses_container)
+        val emptyContainer = findViewById<LinearLayout>(R.id.empty_courses_container)
+        
+        loadingContainer.visibility = View.GONE
+        coursesContainer.visibility = View.GONE
+        emptyContainer.visibility = View.VISIBLE
+        
+        // Stop swipe refresh
+        swipeRefreshLayout.isRefreshing = false
+    }
+    
+    private fun showCourses(courses: List<com.google.firebase.firestore.DocumentSnapshot>) {
+        val loadingContainer = findViewById<LinearLayout>(R.id.loading_courses_container)
+        val coursesContainer = findViewById<LinearLayout>(R.id.courses_container)
+        val emptyContainer = findViewById<LinearLayout>(R.id.empty_courses_container)
+        
+        loadingContainer.visibility = View.GONE
+        coursesContainer.visibility = View.VISIBLE
+        emptyContainer.visibility = View.GONE
+        
+        // Clear existing courses
+        coursesContainer.removeAllViews()
+        
+        // Add each course
+        courses.forEach { courseDoc ->
+            val courseName = courseDoc.getString("title") ?: ""
+            val courseCode = courseDoc.getString("code") ?: ""
+            val studentsCount = courseDoc.getLong("studentsCount") ?: 0
+            
+            val courseCard = createCourseCard(courseName, courseCode, studentsCount.toInt())
+            coursesContainer.addView(courseCard)
+        }
+        
+        // Stop swipe refresh
+        swipeRefreshLayout.isRefreshing = false
+    }
+    
+    private fun createCourseCard(courseName: String, courseCode: String, studentsCount: Int): LinearLayout {
+        val inflater = LayoutInflater.from(this)
+        val courseCard = inflater.inflate(R.layout.course_card_item, null) as LinearLayout
+        
+        // Set course data
+        val titleView = courseCard.findViewById<TextView>(R.id.course_name)
+        val instructorView = courseCard.findViewById<TextView>(R.id.course_instructor)
+        val codeView = courseCard.findViewById<TextView>(R.id.course_code)
+        val semesterView = courseCard.findViewById<TextView>(R.id.course_semester)
+        
+        titleView.text = courseName
+        instructorView.text = "$studentsCount Students"
+        codeView.text = courseCode
+        semesterView.text = "Current Semester"
+        
+        // Hide the unenroll button for teacher view
+        val unenrollButton = courseCard.findViewById<Button>(R.id.unenroll_button)
+        unenrollButton.visibility = View.GONE
+        
+        // Set click listener
+        courseCard.setOnClickListener {
             val intent = Intent(this, TeacherCoursesActivity::class.java)
-            intent.putExtra("course_name", "Introduction to Programming")
-            intent.putExtra("course_description", "Learn the fundamentals of programming")
+            intent.putExtra("course_name", courseName)
+            intent.putExtra("course_description", courseCode)
             startActivity(intent)
         }
         
-        // Set up course card 2 click listener
-        val courseCard2 = findViewById<CardView>(R.id.course_card_2)
-        courseCard2.setOnClickListener {
-            val intent = Intent(this, TeacherCoursesActivity::class.java)
-            intent.putExtra("course_name", "Data Structures & Algorithms")
-            intent.putExtra("course_description", "Master data structures and algorithms")
-            startActivity(intent)
-        }
-        
-        // Set up course card 3 click listener
-        val courseCard3 = findViewById<CardView>(R.id.course_card_3)
-        courseCard3.setOnClickListener {
-            val intent = Intent(this, TeacherCoursesActivity::class.java)
-            intent.putExtra("course_name", "Web Development")
-            intent.putExtra("course_description", "Build modern web applications")
-            startActivity(intent)
-        }
-        
-        // Set up course card 4 click listener
-        val courseCard4 = findViewById<CardView>(R.id.course_card_4)
-        courseCard4.setOnClickListener {
-            val intent = Intent(this, TeacherCoursesActivity::class.java)
-            intent.putExtra("course_name", "Database Management")
-            intent.putExtra("course_description", "Learn database design and management")
-            startActivity(intent)
-        }
-        
-        // Set up course card 5 click listener
-        val courseCard5 = findViewById<CardView>(R.id.course_card_5)
-        courseCard5.setOnClickListener {
-            val intent = Intent(this, TeacherCoursesActivity::class.java)
-            intent.putExtra("course_name", "Mobile App Development")
-            intent.putExtra("course_description", "Create mobile applications")
-            startActivity(intent)
-        }
+        return courseCard
     }
     
     private fun setupBottomNavigation() {

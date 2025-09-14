@@ -56,7 +56,7 @@
                 android:id="@+id/module_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Introduction to Python"
+                android:text="Edit Module"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="#111827"/>
@@ -70,38 +70,16 @@
                 android:textColor="#6B7280"
                 android:paddingTop="4dp"/>
 
-            <!-- Buttons Row -->
-            <LinearLayout
+            <!-- Save Changes Button -->
+            <Button
+                android:id="@+id/btn_save_changes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                android:layout_marginTop="16dp">
-
-                <Button
-                    android:id="@+id/btn_save_changes"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Save Changes"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#2563EB"
-                    android:drawableStart="@drawable/ic_save"/>
-
-                <Space
-                    android:layout_width="8dp"
-                    android:layout_height="wrap_content"/>
-
-                <Button
-                    android:id="@+id/btn_add_material"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Add Material"
-                    android:textColor="#111827"
-                    android:backgroundTint="#F3F4F6"
-                    android:drawableStart="@drawable/ic_add"/>
-            </LinearLayout>
+                android:text="Save Changes"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#2563EB"
+                android:drawableStart="@drawable/ic_save"
+                android:layout_marginTop="16dp"/>
 
             <!-- Module Title Input -->
             <TextView
@@ -118,11 +96,14 @@
                 android:id="@+id/input_module_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Introduction to Python"
+                android:text=""
                 android:background="@drawable/bg_input"
                 android:padding="12dp"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
+                android:clickable="true"
+                android:focusable="false"
+                android:cursorVisible="false"
                 android:layout_marginBottom="16dp"/>
 
             <!-- Module Description Input -->
@@ -139,7 +120,7 @@
                 android:id="@+id/input_module_description"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="This module provides a foundational understanding of Python programming. We will cover basic syntax, data types, and control structures. By the end of this module, you will be able to write simple Python scripts."
+                android:text=""
                 android:background="@drawable/bg_input"
                 android:padding="12dp"
                 android:textColor="#1E293B"
@@ -147,6 +128,9 @@
                 android:inputType="textMultiLine"
                 android:minLines="3"
                 android:gravity="top"
+                android:clickable="true"
+                android:focusable="false"
+                android:cursorVisible="false"
                 android:layout_marginBottom="16dp"/>
 
             <!-- Module Materials -->
@@ -157,6 +141,100 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginTop="20dp"/>
+
+            <!-- Add Material Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_input"
+                android:padding="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add New Material"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#334155"
+                    android:layout_marginBottom="12dp"/>
+
+                <!-- Material Title Input -->
+                <EditText
+                    android:id="@+id/input_material_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Material Title"
+                    android:background="@drawable/bg_input"
+                    android:padding="12dp"
+                    android:textColor="#1E293B"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp"/>
+
+                <!-- Material Type Input -->
+                <EditText
+                    android:id="@+id/input_material_type"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Material Type (Auto-detected)"
+                    android:background="@drawable/bg_input"
+                    android:padding="12dp"
+                    android:textColor="#6B7280"
+                    android:textSize="14sp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:cursorVisible="false"
+                    android:layout_marginBottom="8dp"/>
+
+                <!-- File Size Input -->
+                <EditText
+                    android:id="@+id/input_file_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="File Size (Auto-detected)"
+                    android:background="@drawable/bg_input"
+                    android:padding="12dp"
+                    android:textColor="#6B7280"
+                    android:textSize="14sp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:cursorVisible="false"
+                    android:layout_marginBottom="12dp"/>
+
+                <!-- File Picker Button -->
+                <Button
+                    android:id="@+id/btn_choose_file"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Choose File"
+                    android:textColor="#111827"
+                    android:backgroundTint="#F3F4F6"
+                    android:drawableStart="@drawable/ic_attach"
+                    android:layout_marginBottom="8dp"/>
+
+                <!-- Attached Files Container -->
+                <LinearLayout
+                    android:id="@+id/attached_files_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Attached files will be shown here -->
+                </LinearLayout>
+
+                <!-- Add Material Button -->
+                <Button
+                    android:id="@+id/btn_add_material"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Add Material"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#059669"
+                    android:drawableStart="@drawable/ic_add"/>
+            </LinearLayout>
 
             <!-- Material Items Container -->
             <LinearLayout
@@ -303,6 +381,35 @@
                 android:textSize="10sp"
                 android:textColor="#6B7280"/>
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- LOADING OVERLAY -->
+    <LinearLayout
+        android:id="@+id/loading_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#80000000"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ProgressBar
+            android:id="@+id/loading_progress"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:id="@+id/loading_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Loading..."
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

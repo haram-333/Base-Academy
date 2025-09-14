@@ -3,8 +3,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
     <application
+        android:name=".BaseAcademyApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -168,7 +173,8 @@
             android:name=".DiscussionsActivity"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"
-            android:fitsSystemWindows="true" />
+            android:fitsSystemWindows="true"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Add Module Activity -->
         <activity
@@ -177,6 +183,28 @@
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:fitsSystemWindows="true"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Text Editor Activity -->
+        <activity
+            android:name=".TextEditorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Manage Modules Activity -->
+        <activity
+            android:name=".ManageModulesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+        <!-- Manage Assignments Activity -->
+        <activity
+            android:name=".ManageAssignmentsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
 
         <!-- Create Assignment Activity -->
         <activity
@@ -281,6 +309,62 @@
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:fitsSystemWindows="true"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pending Assignments Activity -->
+        <activity
+            android:name=".PendingAssignmentsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+        <!-- Enrolled Students Activity -->
+        <activity
+            android:name=".EnrolledStudentsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+        <!-- Student Notifications Activity -->
+        <activity
+            android:name=".StudentNotificationsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+        <!-- Teacher Notifications Activity -->
+        <activity
+            android:name=".TeacherNotificationsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+        <!-- View Submissions Activity -->
+        <activity
+            android:name=".ViewSubmissionsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:fitsSystemWindows="true" />
+
+
+        <!-- Firebase Cloud Messaging Service -->
+        <service
+            android:name=".MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- FileProvider for sharing local files -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 </manifest>

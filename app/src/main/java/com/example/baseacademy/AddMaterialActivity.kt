@@ -8,6 +8,9 @@ import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageReference
 import java.io.InputStream
 
 class AddMaterialActivity : AppCompatActivity() {
@@ -22,9 +25,25 @@ class AddMaterialActivity : AppCompatActivity() {
     
     private val attachedFiles = mutableListOf<Pair<Uri, String>>()
     
+    private var courseId: String = ""
+    private var teacherId: String = ""
+    private var moduleId: String = ""
+    private var courseName: String = ""
+    private var isEditMode: Boolean = false
+    
+    private val db = FirebaseFirestore.getInstance()
+    private val storage = FirebaseStorage.getInstance()
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_material)
+        
+        // Get data from intent
+        courseId = intent.getStringExtra("courseId") ?: ""
+        teacherId = intent.getStringExtra("teacherId") ?: ""
+        moduleId = intent.getStringExtra("moduleId") ?: ""
+        courseName = intent.getStringExtra("courseName") ?: ""
+        isEditMode = intent.getBooleanExtra("isEditMode", false)
         
         initializeViews()
         setupClickListeners()
@@ -239,6 +258,10 @@ class AddMaterialActivity : AppCompatActivity() {
         val type = inputMaterialType.text.toString().trim()
         val size = inputFileSize.text.toString().trim()
         
+        android.util.Log.d("AddMaterialActivity", "addMaterial called - title: $title, type: $type, size: $size")
+        android.util.Log.d("AddMaterialActivity", "isEditMode: $isEditMode, courseId: $courseId, teacherId: $teacherId, moduleId: $moduleId")
+        android.util.Log.d("AddMaterialActivity", "attachedFiles count: ${attachedFiles.size}")
+        
         if (title.isEmpty()) {
             Toast.makeText(this, "Please enter material title", Toast.LENGTH_SHORT).show()
             return
@@ -254,11 +277,307 @@ class AddMaterialActivity : AppCompatActivity() {
             return
         }
         
-        // TODO: Save material to database/JSON
+        if (!isEditMode || courseId.isEmpty() || teacherId.isEmpty() || moduleId.isEmpty()) {
+            Toast.makeText(this, "Invalid module information", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        // Show loading
+        btnAddMaterial.isEnabled = false
+        btnAddMaterial.text = "Adding Material..."
+        
+        // Upload files to Firebase Storage
+        uploadFilesToFirebase(title, type, size)
+    }
+    
+    private fun uploadFilesToFirebase(title: String, type: String, size: String) {
+        android.util.Log.d("AddMaterialActivity", "Starting upload process...")
+        
+        // Since Firebase Storage is not working, go directly to Firestore fallback
+        android.util.Log.d("AddMaterialActivity", "Firebase Storage unavailable - using Firestore fallback...")
+        storeFileInfoInFirestore(title, type, size)
+    }
+    
+    private fun testFirebaseStorage(callback: (Boolean) -> Unit) {
+        try {
+            android.util.Log.d("AddMaterialActivity", "Testing Firebase Storage availability...")
+            android.util.Log.d("AddMaterialActivity", "Storage bucket: ${storage.app.options.storageBucket}")
+            
+            // Try to create a simple test reference
+            val testRef = storage.reference.child("test").child("test.txt")
+            android.util.Log.d("AddMaterialActivity", "Test reference: $testRef")
+            
+            // Try to upload a small test string
+            val testData = "test".toByteArray()
+            testRef.putBytes(testData)
+                .addOnSuccessListener {
+                    android.util.Log.d("AddMaterialActivity", "Firebase Storage test successful")
+                    // Clean up test file
+                    testRef.delete().addOnCompleteListener {
+                        callback(true)
+                    }
+                }
+                .addOnFailureListener { e ->
+                    android.util.Log.e("AddMaterialActivity", "Firebase Storage test failed: ${e.message}")
+                    callback(false)
+                }
+                
+            // Add a timeout fallback
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                android.util.Log.w("AddMaterialActivity", "Firebase Storage test timeout - assuming unavailable")
+                callback(false)
+            }, 5000) // 5 second timeout
+            
+        } catch (e: Exception) {
+            android.util.Log.e("AddMaterialActivity", "Firebase Storage test exception: ${e.message}")
+            callback(false)
+        }
+    }
+    
+    private fun storeFileInfoInFirestore(title: String, type: String, size: String) {
+        android.util.Log.d("AddMaterialActivity", "Storing actual file content in Firestore")
+        
+        // Process each attached file and store the actual content
+        processAndStoreFiles(title, type, size, 0)
+    }
+    
+    private fun processAndStoreFiles(title: String, type: String, size: String, fileIndex: Int) {
+        if (fileIndex >= attachedFiles.size) {
+            // All files processed, update module
+            updateModuleWithStoredFiles(title)
+            return
+        }
+        
+        val (uri, fileName) = attachedFiles[fileIndex]
+        android.util.Log.d("AddMaterialActivity", "Processing file $fileIndex: $fileName")
+        
+        try {
+            val inputStream = contentResolver.openInputStream(uri)
+            if (inputStream == null) {
+                Toast.makeText(this, "Could not read file: $fileName", Toast.LENGTH_SHORT).show()
+                processAndStoreFiles(title, type, size, fileIndex + 1)
+                return
+            }
+            
+            // Read file content
+            val fileBytes = inputStream.readBytes()
+            inputStream.close()
+            
+            // Convert to base64 for storage in Firestore
+            val base64Content = android.util.Base64.encodeToString(fileBytes, android.util.Base64.DEFAULT)
+            
+            // Create a unique document ID for this file
+            val fileId = "${moduleId}_${System.currentTimeMillis()}_${fileIndex}"
+            
+            // Store file in a separate collection
+            val fileData = mapOf(
+                "fileName" to fileName,
+                "fileSize" to size,
+                "fileType" to type,
+                "content" to base64Content,
+                "uploadedAt" to System.currentTimeMillis(),
+                "moduleId" to moduleId,
+                "courseId" to courseId,
+                "teacherId" to teacherId
+            )
+            
+            db.collection("fileStorage")
+                .document(fileId)
+                .set(fileData)
+                .addOnSuccessListener {
+                    android.util.Log.d("AddMaterialActivity", "File stored successfully: $fileName")
+                    // Process next file
+                    processAndStoreFiles(title, type, size, fileIndex + 1)
+                }
+                .addOnFailureListener { e ->
+                    android.util.Log.e("AddMaterialActivity", "Failed to store file: ${e.message}")
+                    Toast.makeText(this, "Failed to store file: $fileName", Toast.LENGTH_SHORT).show()
+                    // Continue with next file
+                    processAndStoreFiles(title, type, size, fileIndex + 1)
+                }
+                
+        } catch (e: Exception) {
+            android.util.Log.e("AddMaterialActivity", "Error processing file: ${e.message}")
+            Toast.makeText(this, "Error processing file: $fileName", Toast.LENGTH_SHORT).show()
+            processAndStoreFiles(title, type, size, fileIndex + 1)
+        }
+    }
+    
+    private fun updateModuleWithStoredFiles(title: String) {
+        // Get current module data
+        db.collection("teachers")
+            .document(teacherId)
+            .collection("courses")
+            .document(courseId)
+            .collection("modules")
+            .document(moduleId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val currentAttachments = document.get("attachments") as? List<String> ?: mutableListOf()
+                    val updatedAttachments = currentAttachments.toMutableList()
+                    
+                    // Add references to stored files
+                    attachedFiles.forEachIndexed { index, (uri, fileName) ->
+                        val fileId = "${moduleId}_${System.currentTimeMillis()}_${index}"
+                        updatedAttachments.add("STORED_FILE:$fileId:$fileName")
+                    }
+                    
+                    // Update module with file references
+                    db.collection("teachers")
+                        .document(teacherId)
+                        .collection("courses")
+                        .document(courseId)
+                        .collection("modules")
+                        .document(moduleId)
+                        .update("attachments", updatedAttachments)
+                        .addOnSuccessListener {
+                            Toast.makeText(this, "Material '$title' with files saved successfully!", Toast.LENGTH_LONG).show()
+                            setResult(RESULT_OK)
+                            finish()
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(this, "Failed to update module: ${e.message}", Toast.LENGTH_SHORT).show()
+                            btnAddMaterial.isEnabled = true
+                            btnAddMaterial.text = "Add Material"
+                        }
+                } else {
+                    Toast.makeText(this, "Module not found", Toast.LENGTH_SHORT).show()
+                    btnAddMaterial.isEnabled = true
+                    btnAddMaterial.text = "Add Material"
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Failed to load module: ${e.message}", Toast.LENGTH_SHORT).show()
+                btnAddMaterial.isEnabled = true
+                btnAddMaterial.text = "Add Material"
+            }
+    }
+    
+    private fun performFileUpload(title: String, type: String, size: String) {
+        val uploadedUrls = mutableListOf<String>()
+        var completedUploads = 0
+        var failedUploads = 0
+        
+        if (attachedFiles.isEmpty()) {
+            Toast.makeText(this, "No files to upload", Toast.LENGTH_SHORT).show()
+            btnAddMaterial.isEnabled = true
+            btnAddMaterial.text = "Add Material"
+            return
+        }
+        
+        attachedFiles.forEach { (uri, fileName) ->
+            try {
+                val inputStream = contentResolver.openInputStream(uri)
+                if (inputStream == null) {
+                    Toast.makeText(this, "Could not read file: $fileName", Toast.LENGTH_SHORT).show()
+                    failedUploads++
+                    checkUploadCompletion(completedUploads, failedUploads, attachedFiles.size, uploadedUrls, title)
+                    return@forEach
+                }
+                
+                // Create a unique filename to avoid conflicts
+                val timestamp = System.currentTimeMillis()
+                val uniqueFileName = "${timestamp}_${fileName}"
+                
+                // Try a simpler path first
+                val storageRef = storage.reference.child("uploads").child(uniqueFileName)
+                
+                android.util.Log.d("AddMaterialActivity", "Uploading to: uploads/$uniqueFileName")
+                android.util.Log.d("AddMaterialActivity", "Full path: ${storageRef.path}")
+                
+                storageRef.putStream(inputStream)
+                    .addOnSuccessListener { taskSnapshot ->
+                        android.util.Log.d("AddMaterialActivity", "Upload successful for: $fileName")
+                        taskSnapshot.storage.downloadUrl.addOnSuccessListener { downloadUrl ->
+                            uploadedUrls.add(downloadUrl.toString())
+                            completedUploads++
+                            android.util.Log.d("AddMaterialActivity", "Download URL: $downloadUrl")
+                            checkUploadCompletion(completedUploads, failedUploads, attachedFiles.size, uploadedUrls, title)
+                        }.addOnFailureListener { e ->
+                            android.util.Log.e("AddMaterialActivity", "Failed to get download URL: ${e.message}")
+                            failedUploads++
+                            checkUploadCompletion(completedUploads, failedUploads, attachedFiles.size, uploadedUrls, title)
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        android.util.Log.e("AddMaterialActivity", "Upload failed for $fileName: ${e.message}")
+                        failedUploads++
+                        checkUploadCompletion(completedUploads, failedUploads, attachedFiles.size, uploadedUrls, title)
+                    }
+                
+                inputStream.close()
+            } catch (e: Exception) {
+                android.util.Log.e("AddMaterialActivity", "Exception uploading $fileName: ${e.message}")
+                Toast.makeText(this, "Error uploading file: ${e.message}", Toast.LENGTH_SHORT).show()
+                failedUploads++
+                checkUploadCompletion(completedUploads, failedUploads, attachedFiles.size, uploadedUrls, title)
+            }
+        }
+    }
+    
+    private fun checkUploadCompletion(completedUploads: Int, failedUploads: Int, totalUploads: Int, uploadedUrls: List<String>, title: String) {
+        if (completedUploads + failedUploads == totalUploads) {
+            if (failedUploads > 0) {
+                Toast.makeText(this, "Some files failed to upload. $completedUploads/$totalUploads uploaded successfully.", Toast.LENGTH_LONG).show()
+            }
+            
+            if (uploadedUrls.isNotEmpty()) {
+                updateModuleAttachments(uploadedUrls, title)
+            } else {
+                Toast.makeText(this, "No files were uploaded successfully", Toast.LENGTH_SHORT).show()
+                btnAddMaterial.isEnabled = true
+                btnAddMaterial.text = "Add Material"
+            }
+        }
+    }
+    
+    private fun updateModuleAttachments(uploadedUrls: List<String>, title: String) {
+        // Get current module data
+        db.collection("teachers")
+            .document(teacherId)
+            .collection("courses")
+            .document(courseId)
+            .collection("modules")
+            .document(moduleId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val currentAttachments = document.get("attachments") as? List<String> ?: mutableListOf()
+                    val updatedAttachments = currentAttachments.toMutableList()
+                    updatedAttachments.addAll(uploadedUrls)
+                    
+                    // Update module with new attachments
+                    db.collection("teachers")
+                        .document(teacherId)
+                        .collection("courses")
+                        .document(courseId)
+                        .collection("modules")
+                        .document(moduleId)
+                        .update("attachments", updatedAttachments)
+                        .addOnSuccessListener {
         Toast.makeText(this, "Material '$title' added successfully!", Toast.LENGTH_LONG).show()
         
-        // Return to previous page
+                            // Set result to indicate success
+                            setResult(RESULT_OK)
         finish()
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(this, "Failed to save material: ${e.message}", Toast.LENGTH_SHORT).show()
+                            btnAddMaterial.isEnabled = true
+                            btnAddMaterial.text = "Add Material"
+                        }
+                } else {
+                    Toast.makeText(this, "Module not found", Toast.LENGTH_SHORT).show()
+                    btnAddMaterial.isEnabled = true
+                    btnAddMaterial.text = "Add Material"
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Failed to load module: ${e.message}", Toast.LENGTH_SHORT).show()
+                btnAddMaterial.isEnabled = true
+                btnAddMaterial.text = "Add Material"
+            }
     }
     
     private fun getFileName(uri: Uri): String {

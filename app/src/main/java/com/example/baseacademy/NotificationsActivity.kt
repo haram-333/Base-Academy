@@ -2,6 +2,7 @@ package com.example.baseacademy
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 
@@ -21,6 +22,12 @@ class NotificationsActivity : AppCompatActivity() {
     
     private fun initializeViews() {
         notificationsContainer = findViewById(R.id.notifications_container)
+        
+        // Set up clear all button
+        val clearAllButton = findViewById<Button>(R.id.btn_clear_all)
+        clearAllButton.setOnClickListener {
+            clearAllNotifications()
+        }
     }
     
     private fun loadNotifications() {
@@ -84,6 +91,10 @@ class NotificationsActivity : AppCompatActivity() {
             val notificationView = createNotificationView(notification)
             notificationsContainer.addView(notificationView)
         }
+        
+        // Show/hide clear all button based on notifications count
+        val clearAllButton = findViewById<Button>(R.id.btn_clear_all)
+        clearAllButton.visibility = if (notifications.isNotEmpty()) View.VISIBLE else View.GONE
     }
     
     private fun createNotificationView(notification: NotificationItem): LinearLayout {
@@ -183,8 +194,15 @@ class NotificationsActivity : AppCompatActivity() {
         }
     }
     
+    private fun clearAllNotifications() {
+        notificationsContainer.removeAllViews()
+        val clearAllButton = findViewById<Button>(R.id.btn_clear_all)
+        clearAllButton.visibility = View.GONE
+        Toast.makeText(this, "All notifications cleared", Toast.LENGTH_SHORT).show()
+    }
+    
     private fun setupClickListeners() {
-        // No specific click listeners needed for this activity
+// No specific click listeners needed for this activity
     }
     
     private fun setupBottomNavigation() {

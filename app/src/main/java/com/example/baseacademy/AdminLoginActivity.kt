@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
@@ -83,13 +84,20 @@ class AdminLoginActivity : AppCompatActivity() {
             return
         }
         
-        // Show loading
+        // Show loading overlay
+        val loadingOverlay = findViewById<LinearLayout>(R.id.loading_overlay)
+        loadingOverlay.visibility = android.view.View.VISIBLE
+        
+        // Disable button
         btnLogin.isEnabled = false
         btnLogin.text = "Logging in..."
         
         // Login with new admin system
         android.util.Log.d("AdminLogin", "Attempting login with email: $email")
         adminRepository.loginAdmin(email, password) { admin ->
+            // Hide loading overlay
+            loadingOverlay.visibility = android.view.View.GONE
+            
             if (admin != null) {
                 // Save session data
                 val sessionManager = SessionManager(this)

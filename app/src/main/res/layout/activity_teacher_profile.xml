@@ -52,9 +52,10 @@
             android:contentDescription="Profile Image" />
 
         <TextView
+            android:id="@+id/tvName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Dr. Evelyn Reed"
+            android:text=""
             android:textColor="#0F172A"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -70,9 +71,43 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Joined 2019"
+            android:text="Teacher ID:"
+            android:textSize="12sp"
+            android:textColor="#64748B"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvTeacherId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="14sp"
+            android:textColor="#0F172A"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvJoined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
             android:textColor="#94A3B8"
             android:textSize="14sp" />
+        
+        <ProgressBar
+            android:id="@+id/loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/errorText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#DC2626"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
     <!-- Stats -->
@@ -97,9 +132,10 @@
             android:padding="12dp">
 
             <TextView
+                android:id="@+id/tvCoursesCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="25"
+                android:text="0"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -107,12 +143,13 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Courses Taught"
+                android:text="Courses Teaching Currently"
                 android:textColor="#64748B"
                 android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/students_enrolled_card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -120,15 +157,33 @@
             android:gravity="center"
             android:background="@drawable/stat_card"
             android:padding="12dp"
-            android:layout_marginStart="8dp">
+            android:layout_marginStart="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="540"
-                android:textColor="#0F172A"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ProgressBar
+                    android:id="@+id/loading_students_count"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvStudentsEnrolledCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="#0F172A"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"

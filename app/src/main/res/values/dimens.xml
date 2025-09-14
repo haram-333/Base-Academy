@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="paragraph_margin">8dp</dimen>
-    <dimen name="module_spacing">16dp</dimen>
-    <dimen name="assignment_spacing">16dp</dimen>
+    <!-- Dashboard Course Card Dimensions -->
+    <dimen name="dashboard_course_card_width">250dp</dimen>
+    <dimen name="dashboard_course_card_height">160dp</dimen>
+    <dimen name="dashboard_course_card_margin">12dp</dimen>
+    
+    <!-- Module and Assignment Spacing -->
+    <dimen name="module_spacing">12dp</dimen>
+    <dimen name="assignment_spacing">12dp</dimen>
+    
+    <!-- Module Content Spacing -->
+    <dimen name="paragraph_margin">16dp</dimen>
 </resources>

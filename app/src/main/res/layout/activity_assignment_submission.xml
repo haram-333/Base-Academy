@@ -33,6 +33,7 @@
                 android:gravity="center">
 
                 <TextView
+                    android:id="@+id/header_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
@@ -69,75 +70,14 @@
                     android:textColor="#6B7280"
                     android:layout_marginTop="8dp" />
 
-                <!-- Title Input -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Title"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/black"
-                    android:layout_marginTop="20dp" />
 
-                <EditText
-                    android:id="@+id/et_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:hint="Enter title"
-                    android:text="Project Proposal Draft"
-                    android:background="@drawable/edittext_bg"
-                    android:padding="16dp"
-                    android:textSize="16sp"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="8dp" />
-
-                <!-- Assignment Resources -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Assignment Resources"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="24dp" />
-
-                <!-- Example Resource Files -->
+                <!-- Assignment Details Container -->
                 <LinearLayout
+                    android:id="@+id/assignment_details_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginTop="12dp">
-
-                    <TextView
-                        android:id="@+id/resource1"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:text="assignment_brief.pdf"
-                        android:textSize="16sp"
-                        android:textColor="#137fec"
-                        android:background="@drawable/clickable_resource_bg"
-                        android:gravity="center_vertical"
-                        android:padding="12dp"
-                        android:drawableStart="@drawable/ic_pdf"
-                        android:drawablePadding="12dp"
-                        android:clickable="true"
-                        android:focusable="true" />
-
-                    <TextView
-                        android:id="@+id/resource2"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:text="style_guide.docx"
-                        android:textSize="16sp"
-                        android:textColor="#137fec"
-                        android:background="@drawable/clickable_resource_bg"
-                        android:gravity="center_vertical"
-                        android:padding="12dp"
-                        android:layout_marginTop="8dp"
-                        android:drawableStart="@drawable/ic_doc"
-                        android:drawablePadding="12dp"
-                        android:clickable="true"
-                        android:focusable="true" />
-                </LinearLayout>
+                    android:layout_marginTop="24dp" />
 
                 <!-- File Upload Section -->
                 <TextView
@@ -191,5 +131,47 @@
                 android:layout_marginTop="32dp" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Loading Overlay -->
+    <LinearLayout
+        android:id="@+id/loading_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="200dp"
+            android:layout_height="120dp"
+            android:background="@drawable/rounded_card_bg"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <ProgressBar
+                android:id="@+id/loading_progress"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:indeterminateTint="#137fec" />
+
+            <TextView
+                android:id="@+id/loading_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Loading..."
+                android:textColor="@color/black"
+                android:textSize="16sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

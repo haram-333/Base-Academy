@@ -59,6 +59,7 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:34.2.0')
@@ -68,12 +69,17 @@ dependencies {
 
     // Cloud Firestore
     implementation 'com.google.firebase:firebase-firestore'
+    
+    // Firebase Cloud Messaging
+    implementation 'com.google.firebase:firebase-messaging'
+    
+    // Firebase Storage
+    implementation 'com.google.firebase:firebase-storage'
 
     // Add other Firebase products as needed
     // implementation 'com.google.firebase:firebase-auth-ktx'
     // implementation 'com.google.firebase:firebase-firestore-ktx'
     // implementation 'com.google.firebase:firebase-database-ktx'
-    // implementation 'com.google.firebase:firebase-storage-ktx'
 
     // Coroutines for async operations
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
@@ -88,3 +94,7 @@ dependencies {
     // OkHttp for HTTP requests
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi
+tasks.named('preBuild') { dependsOn(rootProject.tasks.named('startApi')) }
+// << GIT_ALL_IN_ONE:preBuildStartApi

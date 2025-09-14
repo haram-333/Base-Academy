@@ -40,7 +40,14 @@ class RoleSelectionActivity : AppCompatActivity() {
     }
     
     private fun checkAdminAndNavigate() {
+        // Show loading overlay
+        val loadingOverlay = findViewById<LinearLayout>(R.id.loading_overlay)
+        loadingOverlay.visibility = android.view.View.VISIBLE
+        
         adminRepository.hasAnyAdmin { hasAdmin ->
+            // Hide loading overlay
+            loadingOverlay.visibility = android.view.View.GONE
+            
             if (hasAdmin) {
                 // Admin exists, go to login
                 val intent = Intent(this, AdminLoginActivity::class.java)

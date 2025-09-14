@@ -62,9 +62,10 @@
                     android:background="@drawable/circle_shape" />
 
                 <TextView
+                    android:id="@+id/tvName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sophia Carter"
+                    android:text=""
                     android:textSize="22sp"
                     android:textStyle="bold"
                     android:textColor="#0F172A"
@@ -80,9 +81,43 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Joined 2021"
+                    android:text="Student ID:"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/tvStudentId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="14sp"
+                    android:textColor="#0F172A"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvJoined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
                     android:textColor="#94A3B8"
                     android:textSize="12sp" />
+
+                <ProgressBar
+                    android:id="@+id/loading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/errorText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#DC2626"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    android:layout_marginTop="4dp" />
             </LinearLayout>
 
             <!-- Stats Section -->
@@ -104,22 +139,31 @@
                     android:layout_marginEnd="8dp">
 
                     <TextView
+                        android:id="@+id/tvCoursesEnrolledCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="12"
+                        android:text="0"
                         android:textColor="#0F172A"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
+                    <ProgressBar
+                        android:id="@+id/loading_courses_count"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginTop="4dp"
+                        android:visibility="gone" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Courses Enrolled"
+                        android:text="Currently Enrolled Courses"
                         android:textColor="#64748B"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/pending_assignments_card"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -127,20 +171,31 @@
                     android:gravity="center"
                     android:background="@drawable/card_background"
                     android:padding="12dp"
-                    android:layout_marginStart="8dp">
+                    android:layout_marginStart="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
 
                     <TextView
+                        android:id="@+id/tvPendingAssignmentsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="8"
+                        android:text="0"
                         android:textColor="#0F172A"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
+                    <ProgressBar
+                        android:id="@+id/loading_assignments_count"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginTop="4dp"
+                        android:visibility="gone" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Completed Courses"
+                        android:text="Pending Assignments"
                         android:textColor="#64748B"
                         android:textSize="12sp" />
                 </LinearLayout>

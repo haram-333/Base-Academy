@@ -51,7 +51,7 @@ class AddStudentActivity : AppCompatActivity() {
         saveBtn.isEnabled = false
         saveBtn.text = "Saving..."
         
-        // Generate password (8 strong chars)
+        // Generate password (exactly 8 chars)
         val password = generatePassword()
         passwordText.text = password
         
@@ -111,17 +111,18 @@ class AddStudentActivity : AppCompatActivity() {
     }
     
     private fun generatePassword(): String {
-        val upper = (('A'..'Z') - listOf('O', 'I')).joinToString("")
-        val lower = (('a'..'z') - listOf('l')).joinToString("")
-        val digits = (('0'..'9') - listOf('0', '1')).joinToString("")
-        val special = "@"
-        val all = upper + lower + digits + special
-        val req = listOf(
-            upper.random(), lower.random(), digits.random(), special.random()
-        )
-        val rest = MutableList(4) { all.random() }
-        val chars = (req + rest).shuffled()
-        return chars.joinToString("")
+        val uppers = (('A'..'Z') - listOf('O', 'I')).toList()
+        val lowers = (('a'..'z') - listOf('l')).toList()
+        val digits = ('0'..'9').toList()
+        val special = '@'
+
+        val required = mutableListOf<Char>()
+        required += lowers.random()           // 1 lowercase
+        required += uppers.random()           // 1 uppercase
+        repeat(5) { required += digits.random() } // 5 digits
+        required += special                   // 1 '@'
+
+        return required.shuffled().joinToString("")
     }
     
     private fun showMessage(msg: String) {
